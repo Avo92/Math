@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ԼոգոԱշխարհ — Ցուցչային և լոգարիթմական ֆունկցիաներ</title>
+<style>
+  :root {
+    --bg: #f3f6ff;
+    --bg-accent: #e8eeff;
+    --surface: #ffffff;
+    --surface-soft: #f8faff;
+    --text: #182038;
+    --text-muted: #5a6584;
+    --border: #dce4f7;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --blue: #2563eb;
+    --blue-soft: #dbeafe;
+    --green: #059669;
+    --green-soft: #d1fae5;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --cyan: #0891b2;
+    --cyan-soft: #cffafe;
+    --shadow-sm: 0 2px 8px rgba(31, 41, 88, 0.06);
+    --shadow-md: 0 10px 28px rgba(31, 41, 88, 0.09);
+    --shadow-lg: 0 18px 46px rgba(31, 41, 88, 0.14);
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Noto Sans Armenian', 'Segoe UI', 'Sylfaen', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.12), transparent 36%),
+      radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.10), transparent 34%),
+      radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.08), transparent 40%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+  }
+  .topbar-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #4f46e5, #06b6d4);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+  }
+  .brand-title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    color: var(--text);
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .btn-icon:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+    transform: translateY(-1px);
+  }
+  .btn-icon.primary-pill {
+    background: var(--primary-soft);
+    border-color: #c7d2fe;
+    color: var(--primary);
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 24px 18px 60px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #4338ca 0%, #4f46e5 48%, #0284c7 100%);
+    color: #fff;
+    border-radius: 24px;
+    padding: 28px 30px;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: 'aˣ ↔ logₐb';
+    position: absolute;
+    right: 24px;
+    bottom: -10px;
+    font-size: 64px;
+    font-weight: 900;
+    opacity: 0.11;
+    pointer-events: none;
+    letter-spacing: 2px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 27px;
+    line-height: 1.25;
+  }
+  .hero p {
+    margin: 0 0 18px;
+    font-size: 15.5px;
+    opacity: 0.94;
+    max-width: 720px;
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .hero-badge {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .overall-progress {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    height: 12px;
+    overflow: hidden;
+    max-width: 480px;
+  }
+  .overall-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #fde047, #34d399);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 13px;
+    margin-top: 6px;
+    font-weight: 600;
+    opacity: 0.92;
+  }
+
+  /* Module Grid */
+  .section-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+    gap: 16px;
+  }
+  .module-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .module-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+  }
+  .module-card.boss-card {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #f59e0b;
+  }
+  .module-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .module-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .level-tag {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .tag-easy { background: var(--green-soft); color: var(--green); }
+  .tag-basic { background: var(--blue-soft); color: var(--blue); }
+  .tag-mid { background: var(--purple-soft); color: var(--purple); }
+  .tag-boss { background: #fde68a; color: #92400e; }
+
+  .module-card h3 {
+    margin: 4px 0 6px;
+    font-size: 17.5px;
+    line-height: 1.3;
+  }
+  .module-card p {
+    margin: 0 0 14px;
+    font-size: 13.8px;
+    color: var(--text-muted);
+  }
+  .module-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .stars-display {
+    letter-spacing: 2px;
+    font-size: 16px;
+  }
+
+  /* Module Workspace */
+  .module-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .mode-tabs {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    padding: 4px;
+    border-radius: 14px;
+    gap: 4px;
+  }
+  .mode-tab {
+    border: none;
+    background: transparent;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14.5px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-family: inherit;
+    transition: all 0.16s ease;
+  }
+  .mode-tab.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.26);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 21px;
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+  }
+
+  /* Color-coded Math Badges */
+  .c-base {
+    background: var(--blue-soft);
+    color: var(--blue);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 800;
+    display: inline-block;
+  }
+  .c-exp {
+    background: var(--green-soft);
+    color: var(--green);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 800;
+    display: inline-block;
+  }
+  .c-res {
+    background: var(--amber-soft);
+    color: var(--amber);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 800;
+    display: inline-block;
+  }
+
+  /* Math Typography */
+  .math {
+    font-family: 'Cambria Math', 'Times New Roman', 'Noto Sans Armenian', serif;
+    font-size: 1.12em;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .math-big {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.5;
+  }
+  .math sup {
+    font-size: 0.68em;
+    vertical-align: super;
+    line-height: 0;
+  }
+  .math sub {
+    font-size: 0.68em;
+    vertical-align: sub;
+    line-height: 0;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.88em;
+    line-height: 1.1;
+  }
+  .frac .num {
+    border-bottom: 2px solid currentColor;
+    padding: 0 4px 1px;
+  }
+  .frac .den {
+    padding: 1px 4px 0;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 13px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.16s ease;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+  }
+  .btn-primary:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+  }
+  .btn-success {
+    background: var(--green);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.24);
+  }
+  .btn-success:hover {
+    filter: brightness(0.95);
+    transform: translateY(-1px);
+  }
+  .btn-outline {
+    background: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .btn-amber {
+    background: var(--amber-soft);
+    color: #92400e;
+    border: 1.5px solid #fcd34d;
+  }
+  .btn-amber:hover { background: #fde68a; }
+  .btn-sm { padding: 8px 14px; font-size: 13.5px; border-radius: 10px; }
+
+  /* Interactive Widgets */
+  .lab-box {
+    background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%);
+    border: 1.5px solid #c7d2fe;
+    border-radius: 16px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .control-group {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .chip-btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    border-radius: 9px;
+    padding: 6px 12px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .chip-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .chip-btn:hover:not(.active) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .orb-stage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    min-height: 76px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    border: 1px dashed #c7d2fe;
+    margin-top: 12px;
+  }
+  .orb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb);
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    animation: popIn 0.25s ease both;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.3); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* Translator Box */
+  .translator-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 14px;
+    align-items: center;
+    margin: 14px 0;
+  }
+  @media (max-width: 680px) {
+    .translator-grid { grid-template-columns: 1fr; text-align: center; }
+  }
+  .trans-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+  }
+  .trans-card.exp-side { border-color: #93c5fd; }
+  .trans-card.log-side { border-color: #6ee7b7; }
+  .trans-arrow {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--primary);
+    text-align: center;
+  }
+
+  /* Rule Grid */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .rule-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+  }
+  .rule-card .rule-formula {
+    font-size: 18px;
+    margin: 6px 0;
+    color: var(--primary);
+  }
+  .rule-card .rule-note {
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+
+  /* Graph Lab */
+  .graph-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.25fr) minmax(240px, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 780px) {
+    .graph-layout { grid-template-columns: 1fr; }
+  }
+  .graph-svg-wrap {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 10px;
+  }
+  .prop-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.8px;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .prop-table th, .prop-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .prop-table th {
+    background: var(--surface-soft);
+    font-weight: 800;
+  }
+
+  /* Practice / Quiz Engine */
+  .quiz-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .quiz-bar {
+    flex: 1;
+    height: 11px;
+    background: var(--bg-accent);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .quiz-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4f46e5, #06b6d4);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .q-badge {
+    display: inline-block;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .q-prompt {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    line-height: 1.45;
+  }
+  .q-sub {
+    color: var(--text-muted);
+    font-size: 14.5px;
+    margin: 0 0 18px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .option-btn {
+    background: var(--surface-soft);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 64px;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    transform: translateY(-2px);
+  }
+  .option-btn.correct {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: #065f46;
+  }
+  .option-btn.wrong {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: #991b1b;
+    animation: shake 0.32s ease;
+  }
+  .option-btn:disabled { cursor: default; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Builder Mechanic */
+  .builder-zone {
+    min-height: 70px;
+    background: #fff;
+    border: 2px dashed #a5b4fc;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .builder-placeholder {
+    color: #94a3b8;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .tile-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .math-tile {
+    background: var(--surface);
+    border: 2px solid #c7d2fe;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--primary);
+    cursor: pointer;
+    box-shadow: 0 3px 0 #c7d2fe;
+    transition: all 0.14s ease;
+    font-family: inherit;
+  }
+  .math-tile:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: var(--primary-soft);
+  }
+  .math-tile.placed {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 3px 0 #3730a3;
+  }
+  .math-tile:disabled {
+    opacity: 0.35;
+    cursor: default;
+    transform: none;
+  }
+
+  /* Step-by-Step Solver */
+  .steps-notebook {
+    background: #f8faff;
+    border: 1.5px solid #c7d2fe;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .step-done-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    background: #ecfdf5;
+    border-left: 4px solid var(--green);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #065f46;
+  }
+  .step-active-label {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 6px 0 4px;
+  }
+
+  /* Feedback & Hint Boxes */
+  .hint-box {
+    background: #fffbeb;
+    border: 1.5px solid #fcd34d;
+    border-radius: 14px;
+    padding: 13px 16px;
+    margin: 12px 0;
+    color: #78350f;
+    font-size: 14.8px;
+    animation: fadeIn 0.2s ease;
+  }
+  .feedback-box {
+    border-radius: 14px;
+    padding: 15px 18px;
+    margin-top: 14px;
+    font-size: 15px;
+    animation: fadeIn 0.2s ease;
+  }
+  .feedback-box.ok {
+    background: #ecfdf5;
+    border: 1.5px solid #6ee7b7;
+    color: #065f46;
+  }
+  .feedback-box.bad {
+    background: #fef2f2;
+    border: 1.5px solid #fca5a5;
+    color: #991b1b;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .actions-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* Number Line Visual */
+  .numline-box {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  /* Result Summary / Certificate */
+  .summary-box {
+    text-align: center;
+    padding: 28px 20px;
+  }
+  .big-stars {
+    font-size: 46px;
+    letter-spacing: 6px;
+    margin: 10px 0;
+  }
+  .certificate {
+    background: linear-gradient(135deg, #fffbeb 0%, #ffffff 50%, #eef2ff 100%);
+    border: 4px double #f59e0b;
+    border-radius: 22px;
+    padding: 28px 24px;
+    max-width: 640px;
+    margin: 20px auto;
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Modal (Cheat Sheet) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-panel {
+    background: #fff;
+    border-radius: 22px;
+    max-width: 820px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 24px 26px;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .cheat-section {
+    margin-bottom: 18px;
+  }
+  .cheat-section h4 {
+    margin: 0 0 8px;
+    color: var(--primary);
+    font-size: 16px;
+  }
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .cheat-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14.5px;
+  }
+
+  /* Utility */
+  .hidden { display: none !important; }
+  .muted { color: var(--text-muted); }
+  .text-center { text-align: center; }
+  .mt-12 { margin-top: 12px; }
+  .mb-12 { margin-bottom: 12px; }
+
+  .sign-gate-card {
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-weight: 700;
+    text-align: center;
+    margin: 12px 0;
+    transition: all 0.25s ease;
+  }
+  .gate-keep {
+    background: #ecfdf5;
+    border: 2px solid #10b981;
+    color: #065f46;
+  }
+  .gate-flip {
+    background: #fff7ed;
+    border: 2px solid #f97316;
+    color: #9a3412;
+  }
+
+  input[type="range"] {
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="goHome()" title="Վերադառնալ գլխավոր քարտեզ">
+      <div class="brand-logo">aˣ</div>
+      <div>
+        <div class="brand-title">ԼոգոԱշխարհ</div>
+        <span class="brand-sub">Ցուցչային և լոգարիթմական ֆունկցիաներ</span>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="stat-pill" title="Հավաքած աստղեր">⭐ <span id="hud-stars">0</span> / 21</div>
+      <div class="stat-pill" title="Փորձի միավորներ">⚡ <span id="hud-xp">0</span> XP</div>
+      <div class="stat-pill" title="Անընդմեջ ճիշտ պատասխաններ">🔥 <span id="hud-streak">0</span></div>
+      <button class="btn-icon primary-pill" onclick="toggleCheatSheet(true)">📖 Հուշաթերթ</button>
+      <button class="btn-icon" id="sound-btn" onclick="toggleSound()">🔊 Ձայն</button>
+      <button class="btn-icon hidden" id="home-btn" onclick="goHome()">🏠 Քարտեզ</button>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="container" id="app"></main>
+
+<!-- CHEAT SHEET MODAL -->
+<div class="modal-backdrop" id="cheat-modal" onclick="if(event.target===this) toggleCheatSheet(false)">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 style="margin:0">📖 Բանաձևերի և կանոնների հուշաթերթ</h2>
+      <button class="btn-icon" onclick="toggleCheatSheet(false)">✕ Փակել</button>
+    </div>
+
+    <div class="cheat-section">
+      <h4>0. Աստիճանի հիշեցում</h4>
+      <div class="cheat-grid">
+        <div class="cheat-item"><span class="math">a<sup>0</sup> = 1</span> (երբ <span class="math">a ≠ 0</span>)</div>
+        <div class="cheat-item"><span class="math">a<sup>−n</sup> = <span class="frac"><span class="num">1</span><span class="den">a<sup>n</sup></span></span></span></div>
+        <div class="cheat-item"><span class="math">a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup></span></div>
+        <div class="cheat-item"><span class="math">(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup></span></div>
+      </div>
+    </div>
+
+    <div class="cheat-section">
+      <h4>1. Լոգարիթմի սահմանումը</h4>
+      <div class="cheat-grid">
+        <div class="cheat-item">
+          <span class="c-base">a</span><sup><span class="c-exp">x</span></sup> = <span class="c-res">b</span> &nbsp;⟺&nbsp;
+          log<sub><span class="c-base">a</span></sub> <span class="c-res">b</span> = <span class="c-exp">x</span><br/>
+          <small class="muted">Պայմաններ՝ a &gt; 0, a ≠ 1, b &gt; 0</small>
+        </div>
+        <div class="cheat-item">
+          <span class="math">log<sub>a</sub> 1 = 0</span> &nbsp;|&nbsp; <span class="math">log<sub>a</sub> a = 1</span><br/>
+          <span class="math">log<sub>a</sub>(a<sup>k</sup>) = k</span> &nbsp;|&nbsp; <span class="math">a<sup>log<sub>a</sub> b</sup> = b</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cheat-section">
+      <h4>2. Լոգարիթմի հատկությունները (x &gt; 0, y &gt; 0)</h4>
+      <div class="cheat-grid">
+        <div class="cheat-item"><b>Արտադրյալ՝</b><br/><span class="math">log<sub>a</sub>(x · y) = log<sub>a</sub> x + log<sub>a</sub> y</span></div>
+        <div class="cheat-item"><b>Քանորդ՝</b><br/><span class="math">log<sub>a</sub>(<span class="frac"><span class="num">x</span><span class="den">y</span></span>) = log<sub>a</sub> x − log<sub>a</sub> y</span></div>
+        <div class="cheat-item"><b>Աստիճան՝</b><br/><span class="math">log<sub>a</sub>(x<sup>k</sup>) = k · log<sub>a</sub> x</span></div>
+      </div>
+    </div>
+
+    <div class="cheat-section">
+      <h4>3. Ցուցչային և լոգարիթմական ֆունկցիաներ</h4>
+      <div class="cheat-grid">
+        <div class="cheat-item">
+          <b>y = a<sup>x</sup></b> (a &gt; 0, a ≠ 1)<br/>
+          Որոշման տիրույթ՝ (−∞; +∞)<br/>
+          Արժեքների տիրույթ՝ (0; +∞)<br/>
+          Միշտ անցնում է <b>(0; 1)</b> կետով
+        </div>
+        <div class="cheat-item">
+          <b>y = log<sub>a</sub> x</b> (a &gt; 0, a ≠ 1)<br/>
+          Որոշման տիրույթ՝ (0; +∞)<br/>
+          Արժեքների տիրույթ՝ (−∞; +∞)<br/>
+          Միշտ անցնում է <b>(1; 0)</b> կետով
+        </div>
+        <div class="cheat-item">
+          <b>Աճում և նվազում (երկուսի համար էլ)՝</b><br/>
+          • Եթե <b>a &gt; 1</b> → ֆունկցիան <b>ԱՃՈՂ</b> է ↗<br/>
+          • Եթե <b>0 &lt; a &lt; 1</b> → ֆունկցիան <b>ՆՎԱԶՈՂ</b> է ↘
+        </div>
+      </div>
+    </div>
+
+    <div class="cheat-section">
+      <h4>4. Ցուցչային հավասարումներ և անհավասարումներ</h4>
+      <div class="cheat-grid">
+        <div class="cheat-item">
+          <b>Հավասարում՝</b><br/>
+          <span class="math">a<sup>f(x)</sup> = a<sup>g(x)</sup> ⟹ f(x) = g(x)</span><br/>
+          Եթե <span class="math">a<sup>x</sup> = b</span> և <span class="math">b ≤ 0</span> → <b>լուծում չունի (∅)</b>
+        </div>
+        <div class="cheat-item">
+          <b>Անհավասարում (Ոսկե կանոն)՝</b><br/>
+          • Եթե <b>a &gt; 1</b> → նշանը <b>ՊԱՀՊԱՆՎՈՒՄ Է</b><br/>
+          • Եթե <b>0 &lt; a &lt; 1</b> → նշանը <b>ՇՐՋՎՈՒՄ Է</b> (<span class="math">&gt; ↔ &lt;</span>)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   MATH HTML HELPERS
+===================================================================== */
+const M = {
+  pow: (b, e) => `<span class="math">${b}<sup>${e}</sup></span>`,
+  log: (b, arg) => `<span class="math">log<sub>${b}</sub>${arg}</span>`,
+  frac: (n, d) => `<span class="math"><span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span></span>`,
+  wrap: (s) => `<span class="math">${s}</span>`
+};
+
+/* =====================================================================
+   AUDIO ENGINE (Web Audio API — works 100% offline)
+===================================================================== */
+let soundEnabled = true;
+let audioCtx = null;
+
+function playTone(type) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'ok') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    } else if (type === 'bad') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(175, now + 0.18);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now);
+      osc.stop(now + 0.23);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(freq, now + i * 0.09);
+        g.gain.setValueAtTime(0.11, now + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.28);
+        o.start(now + i * 0.09);
+        o.stop(now + i * 0.09 + 0.29);
+      });
+    } else if (type === 'click') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('sound-btn');
+  btn.textContent = soundEnabled ? '🔊 Ձայն' : '🔇 Անջատ';
+  if (soundEnabled) playTone('click');
+}
+
+function toggleCheatSheet(show) {
+  document.getElementById('cheat-modal').classList.toggle('open', show);
+}
+
+/* =====================================================================
+   CURRICULUM & GAME DATA (7 Modules, Simple -> Medium)
+===================================================================== */
+const MODULES = [
+  {
+    id: 'm0',
+    num: 'Փուլ 0',
+    title: 'Աստիճանի կախարդանքը',
+    subtitle: 'Նախապատրաստական կամուրջ․ հիշիր աստիճանները 1 րոպեում',
+    icon: '✨',
+    iconBg: '#dbeafe',
+    tag: 'Ամենապարզ',
+    tagClass: 'tag-easy',
+    hasLab: true,
+    questions: [
+      {
+        type: 'choice',
+        badge: 'Աստիճանի իմաստը',
+        prompt: `Ինչի՞ է հավասար ${M.pow('2', '4')}-ը։`,
+        sub: 'Հիշիր․ ցուցիչը ցույց է տալիս, թե քանի անգամ ենք թիվը բազմապատկում ինքն իրենով։',
+        options: ['8', '16', '6', '32'],
+        answer: 1,
+        hint: '2⁴ նշանակում է 2 · 2 · 2 · 2։ Հաշվիր քայլ առ քայլ՝ 2·2=4, 4·2=8, 8·2=...',
+        explain: 'Ճիշտ է։ 2⁴ = 2 · 2 · 2 · 2 = 16։ Ուշադրություն՝ ոչ թե 2 · 4 = 8, այլ բազմապատկում ինքն իրենով։'
+      },
+      {
+        type: 'choice',
+        badge: 'Աստիճանի հաշվում',
+        prompt: `Ինչի՞ է հավասար ${M.pow('3', '3')}-ը։`,
+        sub: '3-ը բազմապատկիր ինքն իրենով 3 անգամ։',
+        options: ['9', '27', '6', '81'],
+        answer: 1,
+        hint: '3 · 3 = 9, իսկ 9 · 3 = ...',
+        explain: 'Հրաշալի է։ 3³ = 3 · 3 · 3 = 27։'
+      },
+      {
+        type: 'choice',
+        badge: 'Զրո աստիճան',
+        prompt: `Ինչի՞ է հավասար ${M.pow('7', '0')}-ն։`,
+        sub: 'Հատուկ ու շատ օգտակար կանոն բոլոր թվերի համար։',
+        options: ['0', '7', '1', M.frac('1', '7')],
+        answer: 2,
+        hint: 'Ցանկացած ոչ զրոյական թվի 0 աստիճանը միշտ նույն պարզ թիվն է՝ 1։',
+        explain: 'Այո՛։ Ցանկացած a ≠ 0 թվի համար a⁰ = 1։ Հետևաբար 7⁰ = 1։'
+      },
+      {
+        type: 'choice',
+        badge: 'Բացասական ցուցիչ',
+        prompt: `Ինչի՞ է հավասար ${M.pow('2', '−3')}-ը։`,
+        sub: 'Հիշիր․ մինուս նշանը ցուցչում թիվը «իջեցնում է» կոտորակի հայտարար։',
+        options: ['−8', '−6', M.frac('1', '8'), M.frac('1', '6')],
+        answer: 2,
+        hint: 'Օգտվիր կանոնից՝ 2⁻³ = 1 / 2³։ Իսկ 2³ = 8։',
+        explain: 'Գերազանց է։ 2⁻³ = 1 / 2³ = 1/8։ Բացասական ցուցիչը երբեք թիվը բացասական չի դարձնում, այլ դարձնում է կոտորակ։'
+      },
+      {
+        type: 'choice',
+        badge: 'Հակառակ հարց (Կամուրջ դեպի լոգարիթմ)',
+        prompt: `Քանի՞ աստիճան բարձրացնենք 5-ը, որ ստանանք 25 (${M.pow('5', '?')} = 25)։`,
+        sub: 'Սա հենց այն հարցն է, որից ծնվում է լոգարիթմը։',
+        options: ['2', '5', '3', '1'],
+        answer: 0,
+        hint: '5 · 5 = 25, այսինքն 5-ը բազմապատկել ենք ինքն իրենով 2 անգամ։',
+        explain: 'Ճիշտ է։ 5² = 25։ Շնորհավորում եմ՝ դու հենց նոր մտքում հաշվեցիր log₅ 25 = 2։'
+      },
+      {
+        type: 'choice',
+        badge: 'Կոտորակը՝ որպես աստիճան',
+        prompt: `Գրիր ${M.frac('1', '9')}-ը՝ որպես 3-ի աստիճան։`,
+        sub: 'Մտածիր՝ 9-ը 3-ի ո՞ր աստիճանն է, և ինչպես է կոտորակը դառնում բացասական ցուցիչ։',
+        options: [M.pow('3', '2'), M.pow('3', '−2'), M.pow('3', '−3'), M.pow('3', '−1')],
+        answer: 1,
+        hint: '9 = 3², ուստի 1/9 = 1 / 3² = 3⁻²։',
+        explain: 'Հիանալի է։ 1/9 = 1/3² = 3⁻²։ Սա շատ է պետք գալու հավասարումների և անհավասարումների մեջ։'
+      }
+    ]
+  },
+  {
+    id: 'm1',
+    num: 'Փուլ 1',
+    title: 'Լոգարիթմի գաղտնիքը',
+    subtitle: 'Հասկացությունը, «Աստիճան ↔ Լոգարիթմ» թարգմանիչը և պայմանները',
+    icon: '🔑',
+    iconBg: '#d1fae5',
+    tag: 'Պարզ',
+    tagClass: 'tag-easy',
+    hasLab: true,
+    questions: [
+      {
+        type: 'choice',
+        badge: 'Լոգարիթմի հաշվում',
+        prompt: `Հաշվիր՝ ${M.log('2', ' 8')}`,
+        sub: 'Հարցը պարզ է․ 2-ը քանի՞ աստիճան բարձրացնես, որ ստանաս 8։',
+        options: ['2', '3', '4', '16'],
+        answer: 1,
+        hint: 'Փորձիր բազմապատկել 2-երը՝ 2¹=2, 2²=4, 2³=8։',
+        explain: 'Ճիշտ է։ Քանի որ 2³ = 8, ուրեմն log₂ 8 = 3։'
+      },
+      {
+        type: 'choice',
+        badge: 'Լոգարիթմի հաշվում',
+        prompt: `Հաշվիր՝ ${M.log('3', ' 81')}`,
+        sub: '3-ը քանի՞ անգամ բազմապատկես ինքն իրենով, որ ստանաս 81։',
+        options: ['3', '4', '27', '9'],
+        answer: 1,
+        hint: '3¹ = 3, 3² = 9, 3³ = 27, 3⁴ = 81։',
+        explain: 'Բրավո՛։ 3⁴ = 81, հետևաբար log₃ 81 = 4։'
+      },
+      {
+        type: 'builder',
+        badge: 'Թարգմանիր լոգարիթմի լեզվով',
+        prompt: `Հավաքիր ${M.pow('5', '2')} = 25 հավասարման լոգարիթմական տեսքը։`,
+        sub: 'Սեղմիր քարտերին ճիշտ հերթականությամբ՝ հիշելով՝ log(հիմք) արդյունք = ցուցիչ։',
+        tiles: [
+          { id: 't1', html: M.log('5', '') },
+          { id: 't2', html: '25' },
+          { id: 't3', html: '=' },
+          { id: 't4', html: '2' },
+          { id: 't5', html: M.log('2', '') },
+          { id: 't6', html: '5' }
+        ],
+        validSequences: [['t1', 't2', 't3', 't4']],
+        hint: 'Հիմքը 5-ն է (log₅), արդյունքը՝ 25, իսկ ցուցիչը (պատասխանը)՝ 2։',
+        explain: 'Հրաշալի է։ 5² = 25 ⟺ log₅ 25 = 2։'
+      },
+      {
+        type: 'choice',
+        badge: 'Կարևոր փաստ',
+        prompt: `Հաշվիր՝ ${M.log('7', ' 1')}`,
+        sub: '7-ը ո՞ր աստիճան բարձրացնես, որ ստանաս 1։',
+        options: ['1', '7', '0', '−1'],
+        answer: 2,
+        hint: 'Հիշիր Փուլ 0-ից՝ 7⁰ = 1։',
+        explain: 'Ճիշտ է։ Ցանկացած թույլատրելի հիմքի համար logₐ 1 = 0, քանի որ a⁰ = 1։'
+      },
+      {
+        type: 'choice',
+        badge: 'Կարևոր փաստ',
+        prompt: `Հաշվիր՝ ${M.log('9', ' 9')}`,
+        sub: '9-ը ո՞ր աստիճան բարձրացնես, որ ստանաս հենց 9։',
+        options: ['0', '1', '9', '81'],
+        answer: 1,
+        hint: '9¹ = 9։',
+        explain: 'Այո՛։ logₐ a = 1 միշտ, որովհետև a¹ = a։'
+      },
+      {
+        type: 'choice',
+        badge: 'Կոտորակի լոգարիթմ',
+        prompt: `Հաշվիր՝ ${M.log('2', ' ' + M.frac('1', '4'))}`,
+        sub: 'Ո՞ր աստիճանն է 2-ը դարձնում 1/4։',
+        options: ['2', '−2', M.frac('1', '2'), '−4'],
+        answer: 1,
+        hint: '2² = 4, իսկ 1/4 ստանալու համար ցուցիչը պետք է լինի բացասական։',
+        explain: 'Գերազանց է։ 2⁻² = 1/4, ուստի log₂(1/4) = −2։'
+      },
+      {
+        type: 'choice',
+        badge: 'Տասնորդական լոգարիթմ (lg)',
+        prompt: `Հաշվիր՝ ${M.log('10', ' 1000')} (գրվում է նաև lg 1000)`,
+        sub: 'Հուշում․ պարզապես հաշվիր զրոների քանակը։',
+        options: ['2', '3', '4', '100'],
+        answer: 1,
+        hint: '10 · 10 · 10 = 1000։',
+        explain: 'Ճիշտ է։ 10³ = 1000, հետևաբար log₁₀ 1000 = lg 1000 = 3։'
+      },
+      {
+        type: 'choice',
+        badge: 'Թույլատրելի արժեքներ (Պայմաններ)',
+        prompt: 'Այս արտահայտություններից ո՞րը ԻՄԱՍՏ ՉՈՒՆԻ (գոյություն չունի)։',
+        sub: 'Հիշիր․ լոգարիթմի տակի թիվը միշտ պետք է լինի խիստ դրական (b > 0)։',
+        options: [M.log('2', ' 1'), M.log('5', ' 0.2'), M.log('3', '(−9)'), M.log('4', ' 2')],
+        answer: 2,
+        hint: 'Կարո՞ղ է արդյոք 3ˣ-ը երբևէ դառնալ բացասական թիվ (−9)։',
+        explain: 'Ապրե՛ս։ 3-ի ցանկացած աստիճան դրական է, ուստի 3ˣ = −9 հնարավոր չէ։ Բացասական թվի և 0-ի լոգարիթմ գոյություն չունի։'
+      }
+    ]
+  },
+  {
+    id: 'm2',
+    num: 'Փուլ 2',
+    title: 'Լոգարիթմի հատկություններ և կոնստրուկտոր',
+    subtitle: 'Սովորիր 3 ոսկե կանոնները և ինքդ ձևավորիր արտահայտություններ',
+    icon: '🧩',
+    iconBg: '#ede9fe',
+    tag: 'Հիմնական',
+    tagClass: 'tag-basic',
+    hasLab: true,
+    questions: [
+      {
+        type: 'choice',
+        badge: 'Գումարի կանոն',
+        prompt: `Հաշվիր՝ ${M.log('2', ' 4')} + ${M.log('2', ' 8')}`,
+        sub: 'Լոգարիթմների գումարը դառնում է արտադրյալի լոգարիթմ։',
+        options: [M.log('2', ' 12'), '5', '6', '32'],
+        answer: 1,
+        hint: 'log₂ 4 + log₂ 8 = log₂(4 · 8) = log₂ 32։ 2-ը քանի՞ աստիճան բարձրացնես, որ ստանաս 32։',
+        explain: 'Ճիշտ է։ log₂(4 · 8) = log₂ 32 = 5 (նաև առանձին՝ 2 + 3 = 5)։'
+      },
+      {
+        type: 'choice',
+        badge: 'Գումարի կանոնի ուժը',
+        prompt: `Հաշվիր՝ ${M.log('6', ' 4')} + ${M.log('6', ' 9')}`,
+        sub: 'Առանձին հաշվել դժվար է, բայց միավորիր մեկ լոգարիթմի մեջ։',
+        options: ['2', '3', '6', '36'],
+        answer: 0,
+        hint: 'Օգտվիր բանաձևից՝ log₆ 4 + log₆ 9 = log₆(4 · 9) = log₆ 36։',
+        explain: 'Հրաշալի է։ log₆(4 · 9) = log₆ 36 = 2, քանի որ 6² = 36։ Ահա թե ինչու են հատկություններն այսքան հարմար։'
+      },
+      {
+        type: 'choice',
+        badge: 'Տարբերության կանոն',
+        prompt: `Հաշվիր՝ ${M.log('3', ' 54')} − ${M.log('3', ' 2')}`,
+        sub: 'Լոգարիթմների տարբերությունը դառնում է բաժանման (քանորդի) լոգարիթմ։',
+        options: ['2', '3', '27', '9'],
+        answer: 1,
+        hint: 'log₃ 54 − log₃ 2 = log₃(54 / 2) = log₃ 27։',
+        explain: 'Գերազանց է։ 54 / 2 = 27, իսկ log₃ 27 = 3։'
+      },
+      {
+        type: 'builder',
+        badge: 'Լոգարիթմական կոնստրուկտոր',
+        prompt: `Բացիր ${M.log('a', '(' + M.pow('x', '2') + ' · y)')} արտահայտությունը՝ օգտվելով քարտերից։`,
+        sub: 'Հիշիր․ արտադրյալը դառնում է գումար (+), իսկ աստիճանը (2) իջնում է առաջ։',
+        tiles: [
+          { id: 'a1', html: `2 · ${M.log('a', ' x')}` },
+          { id: 'a2', html: '+' },
+          { id: 'a3', html: M.log('a', ' y') },
+          { id: 'a4', html: '−' },
+          { id: 'a5', html: M.log('a', ' x') },
+          { id: 'a6', html: `2 · ${M.log('a', ' y')}` }
+        ],
+        validSequences: [['a1', 'a2', 'a3'], ['a3', 'a2', 'a1']],
+        hint: 'Նախ բաժանիր գումարի՝ logₐ(x²) + logₐ(y), հետո x-ի 2 աստիճանը բեր առաջ։',
+        explain: 'Ապրե՛ս։ logₐ(x² · y) = logₐ(x²) + logₐ y = 2 · logₐ x + logₐ y։'
+      },
+      {
+        type: 'builder',
+        badge: 'Լոգարիթմական կոնստրուկտոր',
+        prompt: `Բացիր ${M.log('a', '(' + M.frac(M.pow('x', '3'), 'y') + ')')} արտահայտությունը։`,
+        sub: 'Բաժանումը դառնում է հանում (−), իսկ 3 աստիճանը իջնում է առաջ։',
+        tiles: [
+          { id: 'b1', html: `3 · ${M.log('a', ' x')}` },
+          { id: 'b2', html: '−' },
+          { id: 'b3', html: M.log('a', ' y') },
+          { id: 'b4', html: '+' },
+          { id: 'b5', html: M.log('a', ' x') },
+          { id: 'b6', html: `3 · ${M.log('a', ' y')}` }
+        ],
+        validSequences: [['b1', 'b2', 'b3']],
+        hint: 'Համարիչի լոգարիթմից հանում ենք հայտարարի լոգարիթմը՝ logₐ(x³) − logₐ y։',
+        explain: 'Կատարյալ է։ logₐ(x³ / y) = 3 · logₐ x − logₐ y։'
+      },
+      {
+        type: 'choice',
+        badge: 'Աստիճանի կանոն',
+        prompt: `Հաշվիր՝ ${M.log('5', '(' + M.pow('5', '7') + ')')}`,
+        sub: 'Աստիճանը կարող ես իջեցնել լոգարիթմից առաջ։',
+        options: ['5', '7', '35', '1'],
+        answer: 1,
+        hint: 'log₅(5⁷) = 7 · log₅ 5 = 7 · 1։',
+        explain: 'Ճիշտ է։ logₐ(aᵏ) = k, հետևաբար log₅(5⁷) = 7։'
+      },
+      {
+        type: 'choice',
+        badge: 'Հիմնական լոգարիթմական նույնություն',
+        prompt: `Հաշվիր՝ ${M.pow('3', 'log₃ 11')}`,
+        sub: 'Երբ հիմքը և լոգարիթմի հիմքը նույնն են, նրանք կարծես «չեզոքացնում» են իրար։',
+        options: ['3', '11', '33', '1'],
+        answer: 1,
+        hint: 'Հիշիր բանաձևը՝ a^(logₐ b) = b։',
+        explain: 'Բրավո՛։ 3^(log₃ 11) = 11։ Սա հենց լոգարիթմի սահմանման մյուս գրառումն է։'
+      },
+      {
+        type: 'choice',
+        badge: 'Միջին մակարդակի վարժություն',
+        prompt: `Հաշվիր՝ ${M.log('2', ' 80')} − ${M.log('2', ' 5')}`,
+        sub: 'Միավորիր մեկ լոգարիթմի մեջ՝ բաժանման միջոցով։',
+        options: ['3', '4', '16', '5'],
+        answer: 1,
+        hint: '80 / 5 = 16։ Իսկ ինչի՞ է հավասար log₂ 16-ը։',
+        explain: 'Գերազանց է։ log₂(80/5) = log₂ 16 = 4, քանի որ 2⁴ = 16։'
+      }
+    ]
+  },
+  {
+    id: 'm3',
+    num: 'Փուլ 3',
+    title: 'Ֆունկցիաների գրաֆիկների լաբորատորիա',
+    subtitle: 'y = aˣ և y = logₐ x՝ սահմանումներ, աճում/նվազում և կենդանի գրաֆիկ',
+    icon: '📈',
+    iconBg: '#cffafe',
+    tag: 'Հիմնական',
+    tagClass: 'tag-basic',
+    hasLab: true,
+    questions: [
+      {
+        type: 'choice',
+        badge: 'Աճող, թե՞ նվազող',
+        prompt: `Ինչպիսի՞ն է ${M.wrap('y = 3<sup>x</sup>')} ցուցչային ֆունկցիան։`,
+        sub: 'Նայիր հիմքին՝ a = 3։ Այն մե՞ծ է 1-ից, թե՞ փոքր։',
+        options: ['Աճող է (քանի որ 3 > 1)', 'Նվազող է (քանի որ 3 > 1)', 'Հաստատուն է', 'Ո՛չ աճող, ո՛չ նվազող'],
+        answer: 0,
+        hint: 'Երբ հիմքը a > 1 է, գրաֆիկը ձախից աջ բարձրանում է վերև (աճող է)։',
+        explain: 'Ճիշտ է։ Հիմքը 3 > 1 է, ուստի x-ի մեծանալիս 3ˣ-ը արագ աճում է։'
+      },
+      {
+        type: 'choice',
+        badge: 'Աճող, թե՞ նվազող',
+        prompt: `Ինչպիսի՞ն է ${M.wrap('y = (' + M.frac('1', '2') + ')<sup>x</sup>')} ֆունկցիան։`,
+        sub: 'Ուշադիր նայիր հիմքին՝ a = 1/2 = 0.5։',
+        options: ['Աճող է', 'Նվազող է (քանի որ 0 < 1/2 < 1)', 'Հաստատուն է', 'Միշտ բացասական է'],
+        answer: 1,
+        hint: '1/2-ը գտնվում է 0-ի և 1-ի միջև։ Բազմապատկելով 1/2-ով՝ թիվը փոքրանում է։',
+        explain: 'Այո՛։ Երբ 0 < a < 1, թե՛ ցուցչային, թե՛ լոգարիթմական ֆունկցիան նվազող է։'
+      },
+      {
+        type: 'choice',
+        badge: 'Հիմնական կետը',
+        prompt: `Ո՞ր կետով է ՄԻՇՏ անցնում ցանկացած ${M.wrap('y = a<sup>x</sup>')} ֆունկցիայի գրաֆիկը։`,
+        sub: 'Տեղադրիր x = 0 և տես, թե ինչ արժեք է ստանում y-ը։',
+        options: ['(0; 0)', '(0; 1)', '(1; 0)', '(1; 1)'],
+        answer: 1,
+        hint: 'Երբ x = 0, y = a⁰ = 1 ցանկացած a > 0 համար։',
+        explain: 'Ճիշտ է։ Բոլոր y = aˣ գրաֆիկները հատում են OY առանցքը (0; 1) կետում։'
+      },
+      {
+        type: 'choice',
+        badge: 'Լոգարիթմական ֆունկցիայի կետը',
+        prompt: `Ո՞ր կետով է ՄԻՇՏ անցնում ցանկացած ${M.wrap('y = log<sub>a</sub> x')} ֆունկցիայի գրաֆիկը։`,
+        sub: 'Հիշիր՝ լոգարիթմական գրաֆիկը ցուցչայինի հայելային արտապատկերումն է։',
+        options: ['(0; 1)', '(1; 0)', '(0; 0)', '(−1; 0)'],
+        answer: 1,
+        hint: 'Երբ x = 1, y = logₐ 1 = 0։',
+        explain: 'Հրաշալի է։ Բոլոր y = logₐ x գրաֆիկները հատում են OX առանցքը (1; 0) կետում։'
+      },
+      {
+        type: 'choice',
+        badge: 'Որոշման տիրույթ',
+        prompt: `Ո՞րն է ${M.wrap('y = log<sub>2</sub> x')} ֆունկցիայի որոշման տիրույթը (որ x-երն են թույլատրելի)։`,
+        sub: 'Նայիր լաբորատորիայի կանաչ գրաֆիկին՝ այն կոորդինատային հարթության ո՞ր մասում է։',
+        options: [
+          'Բոլոր իրական թվերը (−∞; +∞)',
+          'Միայն դրական թվերը (0; +∞)',
+          'Ոչ բացասական թվերը [0; +∞)',
+          'Միայն բացասական թվերը (−∞; 0)'
+        ],
+        answer: 1,
+        hint: 'Լոգարիթմի տակ գրվող x-ը չի կարող լինել 0 կամ բացասական։',
+        explain: 'Ճիշտ է։ Լոգարիթմական ֆունկցիան որոշված է միայն x > 0 դեպքում, այսինքն՝ D(y) = (0; +∞)։'
+      },
+      {
+        type: 'choice',
+        badge: 'Արժեքների համեմատում',
+        prompt: `Համեմատիր՝ ${M.pow('2', '1.7')} և ${M.pow('2', '2.4')}`,
+        sub: 'Պետք չէ հաշվել՝ պարզապես օգտվիր աճման կանոնից։',
+        options: [
+          `${M.pow('2', '1.7')} < ${M.pow('2', '2.4')}`,
+          `${M.pow('2', '1.7')} > ${M.pow('2', '2.4')}`,
+          `${M.pow('2', '1.7')} = ${M.pow('2', '2.4')}`,
+          'Համեմատել հնարավոր չէ'
+        ],
+        answer: 0,
+        hint: 'Հիմքը 2 > 1 է (աճող ֆունկցիա)։ Քանի որ 1.7 < 2.4, արժեքների նշանը նույնն է մնում։',
+        explain: 'Այո՛։ 2 > 1, ֆունկցիան աճող է, ուստի փոքր ցուցիչը տալիս է փոքր արժեք՝ 2¹·⁷ < 2²·⁴։'
+      },
+      {
+        type: 'choice',
+        badge: 'Ուշադրության ստուգում (Նվազող հիմք)',
+        prompt: `Համեմատիր՝ ${M.pow('(0.5)', '3')} և ${M.pow('(0.5)', '5')}`,
+        sub: 'Զգույշ եղիր․ հիմքը 0.5-ն է, որը 1-ից փոքր է։',
+        options: [
+          `${M.pow('(0.5)', '3')} > ${M.pow('(0.5)', '5')}`,
+          `${M.pow('(0.5)', '3')} < ${M.pow('(0.5)', '5')}`,
+          `${M.pow('(0.5)', '3')} = ${M.pow('(0.5)', '5')}`,
+          'Համեմատել հնարավոր չէ'
+        ],
+        answer: 0,
+        hint: '0 < 0.5 < 1 → ֆունկցիան ՆՎԱԶՈՂ է։ Ինչքան մեծ է ցուցիչը, այնքան փոքր է արժեքը (0.125 > 0.03125)։',
+        explain: 'Հրաշալի է։ Նվազող ֆունկցիայում 3 < 5 պայմանից հետևում է (0.5)³ > (0.5)⁵։ Սա անհավասարումների ամենակարևոր գաղտնիքն է։'
+      }
+    ]
+  },
+  {
+    id: 'm4',
+    num: 'Փուլ 4',
+    title: 'Ցուցչային հավասարումներ',
+    subtitle: 'Ծանոթացիր 5 հիմնական տեսակներին և լուծիր քայլ առ քայլ',
+    icon: '⚖️',
+    iconBg: '#fef3c7',
+    tag: 'Միջին',
+    tagClass: 'tag-mid',
+    hasLab: true,
+    questions: [
+      {
+        type: 'choice',
+        badge: 'Տիպ 1․ Պարզագույն հավասարում',
+        prompt: `Լուծիր հավասարումը՝ ${M.pow('2', 'x')} = 16`,
+        sub: 'Գրիր 16-ը որպես 2-ի աստիճան։',
+        options: ['x = 4', 'x = 8', 'x = 2', 'x = 3'],
+        answer: 0,
+        hint: '16 = 2⁴, ուստի 2ˣ = 2⁴։',
+        explain: 'Ճիշտ է։ 2ˣ = 2⁴ ⟹ x = 4։'
+      },
+      {
+        type: 'choice',
+        badge: 'Տիպ 1․ Հատուկ դեպք (Ծուղակ)',
+        prompt: `Լուծիր հավասարումը՝ ${M.pow('5', 'x')} = −5`,
+        sub: 'Մի շտապիր․ մտածիր 5ˣ ֆունկցիայի արժեքների տիրույթի մասին։',
+        options: ['x = −1', 'x = 0', 'Լուծում չունի (∅)', 'x = 1'],
+        answer: 2,
+        hint: '5ˣ-ը միշտ խիստ դրական է (5ˣ > 0)։ Կարո՞ղ է այն հավասարվել −5-ի։',
+        explain: 'Ապրե՛ս, ծուղակը չընկար։ Քանի որ 5ˣ > 0 ցանկացած x-ի համար, այն երբեք չի կարող լինել −5։ Պատասխան՝ ∅։'
+      },
+      {
+        type: 'steps',
+        badge: 'Տիպ 2․ Նույն հիմքին բերվող (Քայլ առ քայլ)',
+        prompt: `Լուծիր՝ ${M.pow('3', 'x − 1')} = 27`,
+        sub: 'Անցիր քայլերով՝ սովորելու լուծման ալգորիթմը։',
+        steps: [
+          {
+            ask: 'Քայլ 1․ Ինչպե՞ս գրենք 27-ը՝ որպես 3-ի աստիճան։',
+            options: [M.pow('3', '3'), M.pow('3', '2'), M.pow('3', '9')],
+            answer: 0,
+            hint: '3 · 3 · 3 = 27։',
+            summary: `${M.pow('3', 'x − 1')} = ${M.pow('3', '3')}`
+          },
+          {
+            ask: 'Քայլ 2․ Հիմքերը հավասար են (3 = 3)։ Հավասարեցնենք ցուցիչները․',
+            options: ['x − 1 = 3', 'x − 1 = 27', 'x + 1 = 3'],
+            answer: 0,
+            hint: 'Պարզապես դեն նետիր նույն 3 հիմքերը։',
+            summary: 'x − 1 = 3'
+          },
+          {
+            ask: 'Քայլ 3․ Գտիր x-ի արժեքը։',
+            options: ['x = 4', 'x = 2', 'x = 3'],
+            answer: 0,
+            hint: '−1-ը տեղափոխիր աջ կողմ՝ +1 նշանով։',
+            summary: 'x = 4'
+          }
+        ],
+        explain: 'Հրաշալի է։ 3ˣ⁻¹ = 3³ ⟹ x − 1 = 3 ⟹ x = 4։'
+      },
+      {
+        type: 'steps',
+        badge: 'Տիպ 2․ Երկու կողմն էլ ընդհանուր հիմքի',
+        prompt: `Լուծիր՝ ${M.pow('4', 'x')} = 8`,
+        sub: '8-ը 4-ի ամբողջ աստիճան չէ, բայց երկուսն էլ 2-ի աստիճաններ են։',
+        steps: [
+          {
+            ask: 'Քայլ 1․ Ո՞ր ընդհանուր հիմքին բերենք 4-ը և 8-ը։',
+            options: [
+              `Հիմք 2 (${M.pow('2', '2x')} = ${M.pow('2', '3')})`,
+              `Հիմք 4 (${M.pow('4', 'x')} = ${M.pow('4', '2')})`,
+              `Հիմք 8 (${M.pow('8', 'x')} = ${M.pow('8', '1')})`
+            ],
+            answer: 0,
+            hint: '4 = 2² (ուստի 4ˣ = (2²)ˣ = 2²ˣ) և 8 = 2³։',
+            summary: `${M.pow('2', '2x')} = ${M.pow('2', '3')} ⟹ 2x = 3`
+          },
+          {
+            ask: 'Քայլ 2․ 2x = 3 հավասարումից գտիր x-ը։',
+            options: [`x = 1.5 (կամ ${M.frac('3', '2')})`, 'x = 6', 'x = 1'],
+            answer: 0,
+            hint: 'Երկու կողմը բաժանիր 2-ի։',
+            summary: 'x = 1.5'
+          }
+        ],
+        explain: 'Գերազանց է։ 4ˣ = 8 ⟹ 2²ˣ = 2³ ⟹ 2x = 3 ⟹ x = 1.5։'
+      },
+      {
+        type: 'steps',
+        badge: 'Տիպ 3․ Ընդհանուր արտադրիչ փակագծից դուրս բերել',
+        prompt: `Լուծիր՝ ${M.pow('2', 'x + 1')} + ${M.pow('2', 'x')} = 12`,
+        sub: 'Հիշիր․ 2ˣ⁺¹ = 2ˣ · 2։ Դուրս բեր ընդհանուր 2ˣ արտադրիչը։',
+        steps: [
+          {
+            ask: 'Քայլ 1․ Ի՞նչ կստացվի, երբ 2ˣ-ը դուրս բերենք փակագծից։',
+            options: [
+              `${M.pow('2', 'x')} · (2 + 1) = 12`,
+              `${M.pow('2', 'x')} · (1 + 1) = 12`,
+              `${M.pow('2', 'x')} · 2 = 12`
+            ],
+            answer: 0,
+            hint: '2ˣ⁺¹ + 2ˣ = 2ˣ·2 + 2ˣ·1 = 2ˣ · (2 + 1)։',
+            summary: `3 · ${M.pow('2', 'x')} = 12 ⟹ ${M.pow('2', 'x')} = 4`
+          },
+          {
+            ask: 'Քայլ 2․ 2ˣ = 4 հավասարումից գտիր x-ը։',
+            options: ['x = 2', 'x = 4', 'x = 1'],
+            answer: 0,
+            hint: '4 = 2²։',
+            summary: 'x = 2'
+          }
+        ],
+        explain: 'Ապրե՛ս։ Սա դպրոցական քննությունների ամենատարածված եղանակներից մեկն է։'
+      },
+      {
+        type: 'steps',
+        badge: 'Տիպ 4․ Փոփոխականի փոխարինում (Քառակուսայինի բերվող)',
+        prompt: `Լուծիր՝ ${M.pow('4', 'x')} − 5 · ${M.pow('2', 'x')} + 4 = 0`,
+        sub: 'Նկատիր, որ 4ˣ = (2ˣ)²։ Կատարենք t = 2ˣ փոխարինումը (t > 0)։',
+        steps: [
+          {
+            ask: 'Քայլ 1․ Ի՞նչ տեսք կունենա հավասարումը t փոփոխականով։',
+            options: [
+              `${M.pow('t', '2')} − 5t + 4 = 0`,
+              '2t − 5t + 4 = 0',
+              `${M.pow('t', '2')} + 5t + 4 = 0`
+            ],
+            answer: 0,
+            hint: '4ˣ-ը փոխարինիր t²-ով, իսկ 2ˣ-ը՝ t-ով։',
+            summary: 't² − 5t + 4 = 0 ⟹ t₁ = 1 և t₂ = 4 (երկուսն էլ > 0 են)'
+          },
+          {
+            ask: 'Քայլ 2․ Վերադառնանք x-ին՝ 2ˣ = 1 և 2ˣ = 4։ Որո՞նք են x-ի արժեքները։',
+            options: ['x = 0 և x = 2', 'x = 1 և x = 4', 'x = 1 և x = 2'],
+            answer: 0,
+            hint: '2⁰ = 1 և 2² = 4։',
+            summary: 'x₁ = 0, x₂ = 2'
+          }
+        ],
+        explain: 'Հիանալի է։ Փոխարինման եղանակով բարդ թվացող հավասարումը վերածվեց հասարակ քառակուսային հավասարման։'
+      },
+      {
+        type: 'choice',
+        badge: 'Տիպ 5․ Լոգարիթմով գրառում',
+        prompt: `Լուծիր՝ ${M.pow('2', 'x')} = 5`,
+        sub: '5-ը 2-ի ամբողջ աստիճան չէ։ Ինչպե՞ս գրել պատասխանը ճշգրիտ։',
+        options: [`x = ${M.log('2', ' 5')}`, `x = ${M.log('5', ' 2')}`, `x = ${M.frac('5', '2')}`, 'Լուծում չունի'],
+        answer: 0,
+        hint: 'Հիշիր Փուլ 1-ը՝ aˣ = b ⟺ x = logₐ b։',
+        explain: 'Ճիշտ է։ Հենց այսպիսի հավասարումների համար էլ մարդիկ հորինել են լոգարիթմը՝ x = log₂ 5։'
+      }
+    ]
+  },
+  {
+    id: 'm5',
+    num: 'Փուլ 5',
+    title: 'Ցուցչային անհավասարումներ',
+    subtitle: '«Նշանի դարպաս»՝ երբ է նշանը պահպանվում և երբ է շրջվում',
+    icon: '🚦',
+    iconBg: '#fee2e2',
+    tag: 'Միջին',
+    tagClass: 'tag-mid',
+    hasLab: true,
+    questions: [
+      {
+        type: 'choice',
+        badge: 'Հիմքը a > 1 (Նշանը պահպանվում է)',
+        prompt: `Լուծիր անհավասարումը՝ ${M.pow('2', 'x')} > 8`,
+        sub: 'Նայիր հիմքին՝ 2 > 1։',
+        options: ['x > 3', 'x < 3', 'x > 4', 'x ≥ 3'],
+        answer: 0,
+        hint: '8 = 2³, ուստի 2ˣ > 2³։ Քանի որ 2 > 1, նշանը մնում է նույնը։',
+        explain: 'Ճիշտ է։ 2ˣ > 2³ ⟹ x > 3 (քանի որ 2 > 1, նշանը պահպանվում է)։',
+        numberLine: { op: '>', val: 3 }
+      },
+      {
+        type: 'choice',
+        badge: 'Հիմքը 0 < a < 1 (Նշանը շրջվում է!)',
+        prompt: `Լուծիր անհավասարումը՝ (${M.frac('1', '2')})<sup>x</sup> > ${M.frac('1', '8')}`,
+        sub: 'Ուշադրություն․ հիմքը 1/2 է (փոքր է 1-ից)։',
+        options: ['x > 3', 'x < 3', 'x < −3', 'x > −3'],
+        answer: 1,
+        hint: '1/8 = (1/2)³, բայց հիմքը 1/2 < 1 է, ուստի «>» նշանը ՇՐՋՎՈՒՄ Է՝ դառնալով «<»։',
+        explain: 'Ապրե՛ս։ (1/2)ˣ > (1/2)³ ⟹ x < 3։ Փորձիր ստուգել x = 0-ով՝ (1/2)⁰ = 1 > 1/8 (ճիշտ է)։',
+        numberLine: { op: '<', val: 3 }
+      },
+      {
+        type: 'steps',
+        badge: 'Անհավասարում արտահայտությամբ (a > 1)',
+        prompt: `Լուծիր՝ ${M.pow('3', 'x + 1')} ≤ 9`,
+        sub: 'Լուծիր երկու պարզ քայլով։',
+        steps: [
+          {
+            ask: 'Քայլ 1․ 3ˣ⁺¹ ≤ 3²։ Քանի որ հիմքը 3 > 1, ի՞նչ կստացվի ցուցիչների համար։',
+            options: ['x + 1 ≤ 2 (նշանը պահպանվում է)', 'x + 1 ≥ 2 (նշանը շրջվում է)', 'x + 1 = 2'],
+            answer: 0,
+            hint: '3 > 1 ⟹ ֆունկցիան աճող է ⟹ նշանը չի փոխվում։',
+            summary: 'x + 1 ≤ 2'
+          },
+          {
+            ask: 'Քայլ 2․ Գտիր վերջնական պատասխանը։',
+            options: ['x ≤ 1', 'x ≤ 3', 'x ≥ 1'],
+            answer: 0,
+            hint: 'Երկու կողմից հանիր 1։',
+            summary: 'x ≤ 1'
+          }
+        ],
+        explain: 'Գերազանց է։ x ≤ 1 կամ (−∞; 1]։',
+        numberLine: { op: '<=', val: 1 }
+      },
+      {
+        type: 'steps',
+        badge: 'Անհավասարում արտահայտությամբ (0 < a < 1)',
+        prompt: `Լուծիր՝ ${M.pow('(0.5)', 'x − 2')} ≥ 0.25`,
+        sub: 'Հիշիր․ 0.25 = (0.5)², իսկ 0.5-ը փոքր է 1-ից։',
+        steps: [
+          {
+            ask: 'Քայլ 1․ (0.5)ˣ⁻² ≥ (0.5)²։ Ի՞նչ է կատարվում նշանի հետ։',
+            options: ['Նշանը շրջվում է՝ x − 2 ≤ 2', 'Նշանը պահպանվում է՝ x − 2 ≥ 2', 'x − 2 ≤ −2'],
+            answer: 0,
+            hint: '0 < 0.5 < 1 ⟹ ֆունկցիան նվազող է ⟹ ≥-ը դառնում է ≤։',
+            summary: 'x − 2 ≤ 2'
+          },
+          {
+            ask: 'Քայլ 2․ Գտիր վերջնական պատասխանը։',
+            options: ['x ≤ 4', 'x ≤ 0', 'x ≥ 4'],
+            answer: 0,
+            hint: '−2-ը տեղափոխիր աջ կողմ՝ +2 նշանով։',
+            summary: 'x ≤ 4'
+          }
+        ],
+        explain: 'Հրաշալի է։ Պատասխան՝ x ≤ 4 կամ (−∞; 4]։',
+        numberLine: { op: '<=', val: 4 }
+      },
+      {
+        type: 'steps',
+        badge: 'Տարբեր հիմքերով անհավասարում',
+        prompt: `Լուծիր՝ (${M.frac('1', '3')})<sup>x</sup> < 9`,
+        sub: 'Կարող ենք երկու կողմն էլ բերել 3 հիմքի՝ 1/3 = 3⁻¹ և 9 = 3²։',
+        steps: [
+          {
+            ask: 'Քայլ 1․ 3⁻ˣ < 3²։ Քանի որ 3 > 1, ի՞նչ անհավասարում կստանանք։',
+            options: ['−x < 2', 'x < 2', '−x > 2'],
+            answer: 0,
+            hint: '3 > 1, ուստի նշանը պահպանվում է՝ −x < 2։',
+            summary: '−x < 2'
+          },
+          {
+            ask: 'Քայլ 2․ −x < 2։ Բազմապատկենք −1-ով (մի մոռացիր շրջել նշանը)։',
+            options: ['x > −2', 'x < −2', 'x > 2'],
+            answer: 0,
+            hint: 'Անհավասարումը բացասական թվով բազմապատկելիս նշանը շրջվում է։',
+            summary: 'x > −2'
+          }
+        ],
+        explain: 'Ապրե՛ս։ Ստուգենք x = 0-ով՝ (1/3)⁰ = 1 < 9 (ճիշտ է)։ Պատասխան՝ (−2; +∞)։',
+        numberLine: { op: '>', val: -2 }
+      },
+      {
+        type: 'steps',
+        badge: 'Փակագծից դուրս բերելու եղանակ (Միջին)',
+        prompt: `Լուծիր՝ ${M.pow('3', 'x + 1')} − ${M.pow('3', 'x')} ≥ 18`,
+        sub: 'Նույն հնարքը, ինչ հավասարումների մեջ՝ դուրս բեր 3ˣ-ը։',
+        steps: [
+          {
+            ask: 'Քայլ 1․ 3ˣ · (3 − 1) ≥ 18 ⟹ 2 · 3ˣ ≥ 18։ Բաժանիր 2-ի․',
+            options: [`${M.pow('3', 'x')} ≥ 9`, `${M.pow('3', 'x')} ≥ 6`, `${M.pow('3', 'x')} ≥ 18`],
+            answer: 0,
+            hint: '18 / 2 = 9։',
+            summary: `${M.pow('3', 'x')} ≥ 9 (${M.pow('3', 'x')} ≥ ${M.pow('3', '2')})`
+          },
+          {
+            ask: 'Քայլ 2․ Լուծիր 3ˣ ≥ 3² (հիմքը 3 > 1)։',
+            options: ['x ≥ 2', 'x ≤ 2', 'x ≥ 3'],
+            answer: 0,
+            hint: 'Հիմքը 3 > 1 է, նշանը պահպանվում է։',
+            summary: 'x ≥ 2'
+          }
+        ],
+        explain: 'Գերազանց է։ Պատասխան՝ x ≥ 2 կամ [2; +∞)։',
+        numberLine: { op: '>=', val: 2 }
+      },
+      {
+        type: 'choice',
+        badge: 'Հատուկ դեպք',
+        prompt: `Լուծիր՝ ${M.pow('2', 'x')} > −4`,
+        sub: 'Մտածիր տրամաբանորեն՝ 2ˣ-ը միշտ ի՞նչ նշան ունի։',
+        options: [
+          'x ∈ (−∞; +∞) (ցանկացած իրական թիվ)',
+          'Լուծում չունի (∅)',
+          'x > −2',
+          'x > 0'
+        ],
+        answer: 0,
+        hint: 'Քանի որ 2ˣ-ը ՄԻՇՏ դրական է, այն ՄԻՇՏ մեծ է ցանկացած բացասական թվից (−4-ից)։',
+        explain: 'Հրաշալի է։ Դրական թիվը միշտ մեծ է բացասականից, ուստի ցանկացած x բավարարում է անհավասարմանը։',
+        numberLine: { op: 'all' }
+      }
+    ]
+  },
+  {
+    id: 'm6',
+    num: 'Եզրափակիչ',
+    title: 'Մեծ Մարտահրավեր և Վկայական',
+    subtitle: 'Խառը առաջադրանքներ բոլոր թեմաներից՝ ամրապնդելու գիտելիքները',
+    icon: '🏆',
+    iconBg: '#fde68a',
+    tag: 'Բոսս-Թեստ',
+    tagClass: 'tag-boss',
+    isBoss: true,
+    hasLab: false,
+    questions: [
+      {
+        type: 'choice',
+        badge: 'Լոգարիթմի հասկացություն',
+        prompt: `Հաշվիր՝ ${M.log('4', ' 64')}`,
+        sub: '4-ը քանի՞ աստիճան բարձրացնես, որ ստանաս 64։',
+        options: ['2', '3', '4', '16'],
+        answer: 1,
+        hint: '4 · 4 = 16, իսկ 16 · 4 = 64։',
+        explain: 'Ճիշտ է։ 4³ = 64 ⟹ log₄ 64 = 3։'
+      },
+      {
+        type: 'choice',
+        badge: 'Լոգարիթմի հատկություն',
+        prompt: `Հաշվիր՝ ${M.log('2', ' 12')} + ${M.log('2', ' ' + M.frac('4', '3'))}`,
+        sub: 'Միավորիր մեկ արտադրյալի տակ։',
+        options: ['3', '4', '8', '16'],
+        answer: 1,
+        hint: '12 · (4/3) = 4 · 4 = 16։ Հետո հաշվիր log₂ 16։',
+        explain: 'Գերազանց է։ log₂(12 · 4/3) = log₂ 16 = 4։'
+      },
+      {
+        type: 'builder',
+        badge: 'Արտահայտության ձևավորում',
+        prompt: `Բացիր ${M.log('a', '(x · ' + M.pow('y', '3') + ')')} արտահայտությունը։`,
+        sub: 'Հավաքիր ճիշտ գումարը քարտերից։',
+        tiles: [
+          { id: 'f1', html: M.log('a', ' x') },
+          { id: 'f2', html: '+' },
+          { id: 'f3', html: `3 · ${M.log('a', ' y')}` },
+          { id: 'f4', html: '−' },
+          { id: 'f5', html: `3 · ${M.log('a', ' x')}` },
+          { id: 'f6', html: M.log('a', ' y') }
+        ],
+        validSequences: [['f1', 'f2', 'f3'], ['f3', 'f2', 'f1']],
+        hint: 'Արտադրյալը դառնում է գումար, իսկ y-ի 3 աստիճանը իջնում է առաջ։',
+        explain: 'Հրաշալի է։ logₐ(x · y³) = logₐ x + 3 · logₐ y։'
+      },
+      {
+        type: 'choice',
+        badge: 'Ֆունկցիայի հատկություն',
+        prompt: 'Հետևյալ ֆունկցիաներից ո՞րն է ՆՎԱԶՈՂ։',
+        sub: 'Փնտրիր այն ֆունկցիան, որի հիմքը 0-ի և 1-ի միջև է։',
+        options: [
+          M.wrap('y = 4<sup>x</sup>'),
+          M.wrap('y = log<sub>3</sub> x'),
+          M.wrap('y = (0.2)<sup>x</sup>'),
+          M.wrap('y = 2<sup>x</sup>')
+        ],
+        answer: 2,
+        hint: '4 > 1, 3 > 1, 2 > 1 — սրանք աճող են։ Միայն 0.2-ն է 1-ից փոքր։',
+        explain: 'Ճիշտ է։ 0 < 0.2 < 1, ուստի y = (0.2)ˣ ֆունկցիան նվազող է։'
+      },
+      {
+        type: 'choice',
+        badge: 'Ցուցչային հավասարում',
+        prompt: `Լուծիր՝ ${M.pow('2', '2x − 1')} = 32`,
+        sub: '32-ը գրիր որպես 2-ի աստիճան։',
+        options: ['x = 2', 'x = 3', 'x = 4', 'x = 2.5'],
+        answer: 1,
+        hint: '32 = 2⁵ ⟹ 2x − 1 = 5 ⟹ 2x = 6։',
+        explain: 'Բրավո՛։ 2x − 1 = 5 ⟹ 2x = 6 ⟹ x = 3։'
+      },
+      {
+        type: 'choice',
+        badge: 'Լոգարիթմով հավասարում',
+        prompt: `Լուծիր՝ ${M.pow('3', 'x')} = 7`,
+        sub: 'Գրիր արմատը լոգարիթմի միջոցով։',
+        options: [`x = ${M.log('3', ' 7')}`, `x = ${M.log('7', ' 3')}`, `x = ${M.frac('7', '3')}`, 'Լուծում չունի'],
+        answer: 0,
+        hint: 'Հիմքը 3-ն է, արդյունքը՝ 7։',
+        explain: 'Ճիշտ է։ 3ˣ = 7 ⟺ x = log₃ 7։'
+      },
+      {
+        type: 'choice',
+        badge: 'Ցուցչային անհավասարում',
+        prompt: `Լուծիր՝ (${M.frac('1', '5')})<sup>x</sup> ≤ ${M.frac('1', '25')}`,
+        sub: 'Ուշադիր․ հիմքը 1/5 < 1 է։',
+        options: ['x ≤ 2', 'x ≥ 2', 'x ≥ 5', 'x ≤ −2'],
+        answer: 1,
+        hint: '1/25 = (1/5)², իսկ հիմքը փոքր է 1-ից → ≤ նշանը շրջվում է ≥-ի։',
+        explain: 'Գերազանց է։ (1/5)ˣ ≤ (1/5)² ⟹ x ≥ 2։',
+        numberLine: { op: '>=', val: 2 }
+      },
+      {
+        type: 'choice',
+        badge: 'Միջին մակարդակի հավասարում',
+        prompt: `Լուծիր՝ ${M.pow('5', 'x + 1')} − ${M.pow('5', 'x')} = 20`,
+        sub: 'Դուրս բեր 5ˣ ընդհանուր արտադրիչը փակագծից։',
+        options: ['x = 0', 'x = 1', 'x = 2', 'x = 4'],
+        answer: 1,
+        hint: '5ˣ · (5 − 1) = 20 ⟹ 4 · 5ˣ = 20 ⟹ 5ˣ = 5։',
+        explain: 'Ապրե՛ս։ 4 · 5ˣ = 20 ⟹ 5ˣ = 5¹ ⟹ x = 1։'
+      }
+    ]
+  }
+];
+
+/* =====================================================================
+   STATE & PERSISTENCE
+===================================================================== */
+const STORAGE_KEY = 'logoashkharh_progress_v1';
+
+let progress = loadProgress();
+let state = {
+  view: 'home',       // 'home' | 'module'
+  moduleId: null,
+  tab: 'lab',         // 'lab' | 'play'
+  // Quiz session
+  qIndex: 0,
+  correctCount: 0,
+  hadWrongOnCurrent: false,
+  answered: false,
+  hintVisible: false,
+  lastFeedback: null, // { ok: bool, text: string }
+  // Builder state
+  selectedTileIds: [],
+  // Step solver state
+  stepIndex: 0,
+  completedSteps: [],
+  quizFinished: false,
+  // Interactive lab states
+  lab0: { base: 2, exp: 3 },
+  lab1: { base: 2, exp: 3 },
+  lab2: { rule: 'prod', a: 2, x: 4, y: 8, k: 3 },
+  lab3: { base: 2, showExp: true, showLog: true, showMirror: true, ptX: 1.5 },
+  lab4: { eqType: 0 },
+  lab5: { base: 2, sign: '>', rhsExp: 3 }
+};
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, stars: {} };
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch (e) {}
+  updateHud();
+}
+
+function getTotalStars() {
+  return Object.values(progress.stars || {}).reduce((a, b) => a + b, 0);
+}
+
+function updateHud() {
+  document.getElementById('hud-stars').textContent = getTotalStars();
+  document.getElementById('hud-xp').textContent = progress.xp || 0;
+  document.getElementById('hud-streak').textContent = progress.streak || 0;
+  document.getElementById('home-btn').classList.toggle('hidden', state.view === 'home');
+}
+
+function resetProgress() {
+  if (confirm('Վստա՞հ ես, որ ուզում ես զրոյացնել բոլոր միավորներն ու աստղերը։')) {
+    progress = { xp: 0, streak: 0, stars: {} };
+    saveProgress();
+    render();
+  }
+}
+
+/* =====================================================================
+   NAVIGATION
+===================================================================== */
+function goHome() {
+  playTone('click');
+  state.view = 'home';
+  state.moduleId = null;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openModule(id, startTab) {
+  playTone('click');
+  const mod = MODULES.find(m => m.id === id);
+  state.view = 'module';
+  state.moduleId = id;
+  state.tab = startTab || (mod.hasLab ? 'lab' : 'play');
+  resetQuizSession();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchTab(tab) {
+  playTone('click');
+  state.tab = tab;
+  if (tab === 'play' && state.quizFinished) resetQuizSession();
+  render();
+}
+
+function resetQuizSession() {
+  state.qIndex = 0;
+  state.correctCount = 0;
+  state.hadWrongOnCurrent = false;
+  state.answered = false;
+  state.hintVisible = false;
+  state.lastFeedback = null;
+  state.selectedTileIds = [];
+  state.stepIndex = 0;
+  state.completedSteps = [];
+  state.quizFinished = false;
+}
+
+/* =====================================================================
+   RENDER ROOT
+===================================================================== */
+function render() {
+  updateHud();
+  const app = document.getElementById('app');
+  if (state.view === 'home') {
+    app.innerHTML = renderHome();
+  } else {
+    app.innerHTML = renderModule();
+  }
+}
+
+function renderStars(count) {
+  let s = '';
+  for (let i = 1; i <= 3; i++) s += i <= count ? '⭐' : '☆';
+  return s;
+}
+
+/* =====================================================================
+   HOME VIEW
+===================================================================== */
+function renderHome() {
+  const totalStars = getTotalStars();
+  const maxStars = MODULES.length * 3;
+  const pct = Math.round((totalStars / maxStars) * 100);
+
+  return `
+    <section class="hero">
+      <h1>Բարի գալուստ ԼոգոԱշխարհ 🚀</h1>
+      <p>Նախորդ դասերը բաց ե՞ս թողել կամ մոռացել։ Ոչի՜նչ։ Այստեղ ամեն ինչ սկսվում է ամենապարզ տեսողական քայլերից՝ խաղալով, փորձելով և առանց վախի։</p>
+      <div class="hero-badges">
+        <span class="hero-badge">🎨 Գունավոր թարգմանիչ</span>
+        <span class="hero-badge">🧩 Լոգարիթմական կոնստրուկտոր</span>
+        <span class="hero-badge">📈 Կենդանի գրաֆիկներ</span>
+        <span class="hero-badge">⚖️ Քայլ առ քայլ հավասարումներ</span>
+        <span class="hero-badge">🚦 Նշանի դարպաս</span>
+      </div>
+      <div class="overall-progress">
+        <div class="overall-progress-bar" style="width:${pct}%"></div>
+      </div>
+      <div class="progress-label">Ընդհանուր առաջընթաց՝ ${pct}% (${totalStars} / ${maxStars} աստղ)</div>
+    </section>
+
+    <h2 class="section-title">🗺️ Ընտրիր փուլը (սկսիր Փուլ 0-ից կամ անցիր ցանկացած թեմայի)</h2>
+    <div class="modules-grid">
+      ${MODULES.map(m => {
+        const st = progress.stars[m.id] || 0;
+        return `
+          <div class="module-card ${m.isBoss ? 'boss-card' : ''}" onclick="openModule('${m.id}')">
+            <div>
+              <div class="module-head">
+                <div class="module-icon" style="background:${m.iconBg}">${m.icon}</div>
+                <span class="level-tag ${m.tagClass}">${m.num} · ${m.tag}</span>
+              </div>
+              <h3>${m.title}</h3>
+              <p>${m.subtitle}</p>
+            </div>
+            <div class="module-footer">
+              <span class="stars-display" style="color:${st > 0 ? '#f59e0b' : '#cbd5e1'}">${renderStars(st)}</span>
+              <span style="color:var(--primary)">${st > 0 ? 'Կրկնել →' : 'Սկսել →'}</span>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="text-center" style="margin-top:28px">
+      <button class="btn btn-outline btn-sm" onclick="toggleCheatSheet(true)">📖 Բացել բանաձևերի հուշաթերթը</button>
+      <button class="btn btn-outline btn-sm" style="margin-left:8px;color:var(--text-muted)" onclick="resetProgress()">↺ Զրոյացնել առաջընթացը</button>
+    </div>
+  `;
+}
+
+/* =====================================================================
+   MODULE SHELL
+===================================================================== */
+function renderModule() {
+  const mod = MODULES.find(m => m.id === state.moduleId);
+  return `
+    <div class="module-header-bar">
+      <div>
+        <span class="level-tag ${mod.tagClass}">${mod.num} · ${mod.tag}</span>
+        <h2 style="margin:6px 0 0;font-size:23px">${mod.icon} ${mod.title}</h2>
+      </div>
+      ${mod.hasLab ? `
+        <div class="mode-tabs">
+          <button class="mode-tab ${state.tab === 'lab' ? 'active' : ''}" onclick="switchTab('lab')">🧪 Հասկացիր և փորձիր</button>
+          <button class="mode-tab ${state.tab === 'play' ? 'active' : ''}" onclick="switchTab('play')">🎮 Խաղա (${mod.questions.length} հարց)</button>
+        </div>
+      ` : ''}
+    </div>
+
+    ${state.tab === 'lab' && mod.hasLab ? renderLab(mod) : renderQuiz(mod)}
+  `;
+}
+
+/* =====================================================================
+   INTERACTIVE LABS (Modules 0 - 5)
+===================================================================== */
+function renderLab(mod) {
+  let content = '';
+  if (mod.id === 'm0') content = renderLab0();
+  if (mod.id === 'm1') content = renderLab1();
+  if (mod.id === 'm2') content = renderLab2();
+  if (mod.id === 'm3') content = renderLab3();
+  if (mod.id === 'm4') content = renderLab4();
+  if (mod.id === 'm5') content = renderLab5();
+
+  return `
+    ${content}
+    <div class="card text-center" style="background:linear-gradient(135deg,#eef2ff,#ecfdf5);border-color:#a5b4fc">
+      <h3>Պատրա՞ստ ես փորձել ուժերդ խաղում 🎯</h3>
+      <p class="muted" style="margin:0 0 14px">Սխալվելուց մի վախեցիր՝ ամեն հարց ունի հուշում և պարզ բացատրություն։</p>
+      <button class="btn btn-primary" onclick="switchTab('play')">🎮 Անցնել խաղին (${mod.questions.length} առաջադրանք) →</button>
+    </div>
+  `;
+}
+
+/* --- LAB 0: Power Machine --- */
+function setLab0(key, val) {
+  playTone('click');
+  state.lab0[key] = Number(val);
+  render();
+}
+
+function renderLab0() {
+  const { base, exp } = state.lab0;
+  let resultHtml = '';
+  let story = '';
+  let orbsHtml = '';
+
+  if (exp > 0) {
+    const val = Math.pow(base, exp);
+    const multStr = Array(exp).fill(base).join(' · ');
+    resultHtml = `${multStr} = <span class="c-res">${val}</span>`;
+    story = `<b>${base}</b>-ը բազմապատկել ենք ինքն իրենով <b>${exp}</b> անգամ։`;
+    if (val <= 64) {
+      orbsHtml = Array(val).fill('<span class="orb"></span>').join('');
+    } else {
+      orbsHtml = `<div style="font-weight:800;color:var(--primary);font-size:16px">⚡ Արդեն ${val} բյուրեղ՝ տեսնո՞ւմ ես, թե ինչ արագ է աճում աստիճանը։</div>`;
+    }
+  } else if (exp === 0) {
+    resultHtml = `<span class="c-res">1</span>`;
+    story = `<b>Ոսկե կանոն․</b> ցանկացած ոչ զրոյական թվի <b>0</b> աստիճանը միշտ <b>1</b> է։`;
+    orbsHtml = '<span class="orb" style="background:radial-gradient(circle at 30% 30%,#fbbf24,#d97706)"></span>';
+  } else {
+    const pos = Math.pow(base, -exp);
+    resultHtml = `${M.frac('1', `${base}<sup>${-exp}</sup>`)} = <span class="c-res">${M.frac('1', pos)}</span>`;
+    story = `<b>Բացասական ցուցիչը</b> թիվը բացասական ՉԻ դարձնում, այլ «իջեցնում» է կոտորակի հայտարար։`;
+    orbsHtml = `<div style="font-weight:700;color:var(--amber)">🍰 Մեկ ամբողջը բաժանվել է <b>${pos}</b> հավասար մասի (1/${pos})։</div>`;
+  }
+
+  return `
+    <div class="card">
+      <h2>✨ Ի՞նչ է աստիճանը (Բազմապատկման մեքենա)</h2>
+      <p>Աստիճանը պարզապես կարճ գրառում է, երբ նույն թիվը մի քանի անգամ բազմապատկում ենք ինքն իրենով։ Շարժիր սահիչը և տես, թե ինչպես է աշխատում։</p>
+
+      <div class="lab-box">
+        <div class="controls-row">
+          <div class="control-group">
+            <b>Հիմքը (<span class="c-base">a</span>)՝</b>
+            ${[2, 3, 5, 10].map(b => `<button class="chip-btn ${base===b?'active':''}" onclick="setLab0('base',${b})">${b}</button>`).join('')}
+          </div>
+          <div class="control-group" style="flex:1;min-width:220px">
+            <b>Ցուցիչը (<span class="c-exp">n = ${exp}</span>)՝</b>
+            <input type="range" min="-3" max="5" step="1" value="${exp}" oninput="setLab0('exp', this.value)" style="flex:1" />
+          </div>
+        </div>
+
+        <div class="text-center math-big" style="margin:12px 0">
+          <span class="c-base">${base}</span><sup><span class="c-exp">${exp < 0 ? '−' + (-exp) : exp}</span></sup> = ${resultHtml}
+        </div>
+        <p class="text-center" style="margin:6px 0 0">${story}</p>
+        <div class="orb-stage">${orbsHtml}</div>
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-card">
+          <b>1. Զրո աստիճան</b>
+          <div class="rule-formula">${M.pow('a', '0')} = 1</div>
+          <div class="rule-note">Օրինակ՝ 5⁰ = 1, 100⁰ = 1</div>
+        </div>
+        <div class="rule-card">
+          <b>2. Բացասական ցուցիչ</b>
+          <div class="rule-formula">${M.pow('a', '−n')} = ${M.frac('1', M.pow('a', 'n'))}</div>
+          <div class="rule-note">Օրինակ՝ 2⁻³ = 1/8, 3⁻² = 1/9</div>
+        </div>
+        <div class="rule-card">
+          <b>3. Բազմապատկում</b>
+          <div class="rule-formula">${M.pow('a', 'm')} · ${M.pow('a', 'n')} = ${M.pow('a', 'm+n')}</div>
+          <div class="rule-note">Օրինակ՝ 2ˣ · 2¹ = 2ˣ⁺¹</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* --- LAB 1: Logarithm Color Translator --- */
+function setLab1(key, val) {
+  playTone('click');
+  state.lab1[key] = Number(val);
+  render();
+}
+
+function renderLab1() {
+  const { base, exp } = state.lab1;
+  let resDisplay = '';
+  if (exp >= 0) {
+    resDisplay = String(Math.pow(base, exp));
+  } else {
+    resDisplay = M.frac('1', Math.pow(base, -exp));
+  }
+  const expText = exp < 0 ? '−' + (-exp) : String(exp);
+
+  return `
+    <div class="card">
+      <h2>🔑 Լոգարիթմի ամբողջ գաղտնիքը՝ մեկ նախադասությամբ</h2>
+      <p>Լոգարիթմը նոր ու բարդ բան <b>չէ</b>։ Այն պարզապես <b>հակառակ հարցն է</b>․ <i>«Քանի՞ աստիճան բարձրացնեմ կապույտ հիմքը, որ ստանամ նարնջագույն թիվը»</i>։</p>
+
+      <div class="lab-box">
+        <div class="controls-row">
+          <div class="control-group">
+            <b>Հիմք (<span class="c-base">a</span>)՝</b>
+            ${[2, 3, 4, 5, 10].map(b => `<button class="chip-btn ${base===b?'active':''}" onclick="setLab1('base',${b})">${b}</button>`).join('')}
+          </div>
+          <div class="control-group" style="flex:1;min-width:220px">
+            <b>Ցուցիչ (<span class="c-exp">x = ${expText}</span>)՝</b>
+            <input type="range" min="-2" max="4" step="1" value="${exp}" oninput="setLab1('exp', this.value)" style="flex:1" />
+          </div>
+        </div>
+
+        <div class="translator-grid">
+          <div class="trans-card exp-side">
+            <div class="muted" style="font-size:13px;font-weight:700">ԱՍՏԻՃԱՆԻ ԼԵԶՈՒ</div>
+            <div class="math-big" style="margin:10px 0">
+              <span class="c-base">${base}</span><sup><span class="c-exp">${expText}</span></sup> = <span class="c-res">${resDisplay}</span>
+            </div>
+            <div style="font-size:13.5px">«${base}-ի ${expText} աստիճանը հավասար է ${exp>=0 ? Math.pow(base,exp) : '1/' + Math.pow(base,-exp)}-ի»</div>
+          </div>
+
+          <div class="trans-arrow">⟺</div>
+
+          <div class="trans-card log-side">
+            <div class="muted" style="font-size:13px;font-weight:700">ԼՈԳԱՐԻԹՄԻ ԼԵԶՈՒ</div>
+            <div class="math-big" style="margin:10px 0">
+              log<sub><span class="c-base">${base}</span></sub> <span class="c-res">${resDisplay}</span> = <span class="c-exp">${expText}</span>
+            </div>
+            <div style="font-size:13.5px">«${base}-ը քանի՞ աստիճան բարձրացնեմ, որ ստանամ ${exp>=0 ? Math.pow(base,exp) : '1/' + Math.pow(base,-exp)} → <b>${expText}</b>»</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-card">
+          <b>Մեկի լոգարիթմը</b>
+          <div class="rule-formula">${M.log('a', ' 1')} = 0</div>
+          <div class="rule-note">Որովհետև a⁰ = 1</div>
+        </div>
+        <div class="rule-card">
+          <b>Ինքն իր հիմքով</b>
+          <div class="rule-formula">${M.log('a', ' a')} = 1</div>
+          <div class="rule-note">Որովհետև a¹ = a</div>
+        </div>
+        <div class="rule-card" style="border-color:#fca5a5;background:#fef2f2">
+          <b style="color:var(--red)">⚠️ Ե՞րբ գոյություն ունի</b>
+          <div class="rule-formula" style="color:var(--red)">a &gt; 0, a ≠ 1, b &gt; 0</div>
+          <div class="rule-note">0-ի կամ բացասական թվի լոգարիթմ <b>չկա</b> (օր.՝ log₂(−4) չկա)։</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* --- LAB 2: Properties Explorer --- */
+function setLab2Rule(rule) {
+  playTone('click');
+  state.lab2.rule = rule;
+  render();
+}
+
+function renderLab2() {
+  const { rule } = state.lab2;
+  const examples = {
+    prod: {
+      title: '1. Արտադրյալի լոգարիթմ (Բազմապատկումը → Գումարում)',
+      formula: `${M.log('a', '(x · y)')} = ${M.log('a', ' x')} + ${M.log('a', ' y')}`,
+      demo: `${M.log('2', '(4 · 8)')} = ${M.log('2', ' 32')} = <span class="c-exp">5</span><br/>
+             ${M.log('2', ' 4')} + ${M.log('2', ' 8')} = 2 + 3 = <span class="c-exp">5</span>`,
+      tip: 'Աշխատում է նաև հակառակ ուղղությամբ՝ երբ ունես նույն հիմքով լոգարիթմների գումար, բազմապատկիր ներսի թվերը։'
+    },
+    quot: {
+      title: '2. Քանորդի լոգարիթմ (Բաժանումը → Հանում)',
+      formula: `${M.log('a', '(' + M.frac('x', 'y') + ')')} = ${M.log('a', ' x')} − ${M.log('a', ' y')}`,
+      demo: `${M.log('2', '(' + M.frac('32', '4') + ')')} = ${M.log('2', ' 8')} = <span class="c-exp">3</span><br/>
+             ${M.log('2', ' 32')} − ${M.log('2', ' 4')} = 5 − 2 = <span class="c-exp">3</span>`,
+      tip: 'Երբ հանում ես նույն հիմքով լոգարիթմներ, առաջին թիվը բաժանիր երկրորդի վրա։'
+    },
+    pow: {
+      title: '3. Աստիճանի լոգարիթմ (Ցուցիչը «իջնում է» առաջ)',
+      formula: `${M.log('a', '(' + M.pow('x', 'k') + ')')} = k · ${M.log('a', ' x')}`,
+      demo: `${M.log('2', '(' + M.pow('4', '3') + ')')} = ${M.log('2', ' 64')} = <span class="c-exp">6</span><br/>
+             3 · ${M.log('2', ' 4')} = 3 · 2 = <span class="c-exp">6</span>`,
+      tip: 'Սա շատ հարմար է՝ երբ արտահայտություններ ես բացում կամ հավաքում կոնստրուկտորում։'
+    },
+    id: {
+      title: '4. Հիմնական լոգարիթմական նույնություն',
+      formula: `${M.pow('a', 'logₐ b')} = b`,
+      demo: `${M.pow('2', 'log₂ 8')} = 2³ = <span class="c-exp">8</span><br/>
+             ${M.pow('5', 'log₅ 13')} = <span class="c-exp">13</span>`,
+      tip: 'Աստիճանն ու նույն հիմքով լոգարիթմը հակադարձ գործողություններ են՝ չեզոքացնում են իրար։'
+    }
+  };
+  const ex = examples[rule];
+
+  return `
+    <div class="card">
+      <h2>🧩 Լոգարիթմի ոսկե հատկությունները</h2>
+      <p>Այս 4 պարզ կանոններով կարող ես հեշտությամբ պարզեցնել և կառուցել ցանկացած լոգարիթմական արտահայտություն։ Սեղմիր յուրաքանչյուր կանոնի վրա՝ օրինակով համոզվելու համար։</p>
+
+      <div class="controls-row">
+        <button class="chip-btn ${rule==='prod'?'active':''}" onclick="setLab2Rule('prod')">➕ Արտադրյալ</button>
+        <button class="chip-btn ${rule==='quot'?'active':''}" onclick="setLab2Rule('quot')">➖ Քանորդ</button>
+        <button class="chip-btn ${rule==='pow'?'active':''}" onclick="setLab2Rule('pow')">⬇️ Աստիճան</button>
+        <button class="chip-btn ${rule==='id'?'active':''}" onclick="setLab2Rule('id')">⚡ Հիմնական նույնություն</button>
+      </div>
+
+      <div class="lab-box text-center">
+        <div style="font-weight:800;font-size:17px;margin-bottom:8px">${ex.title}</div>
+        <div class="math-big" style="color:var(--primary);margin:10px 0">${ex.formula}</div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;display:inline-block;margin:8px 0;font-size:18px;line-height:1.9">
+          ${ex.demo}
+        </div>
+        <p style="margin:8px 0 0;font-size:14.5px;color:var(--text-muted)">💡 ${ex.tip}</p>
+      </div>
+    </div>
+  `;
+}
+
+/* --- LAB 3: Live Interactive SVG Graph Lab --- */
+function setLab3(key, val) {
+  if (key === 'base' || key === 'ptX') state.lab3[key] = Number(val);
+  else state.lab3[key] = Boolean(val);
+  render();
+}
+
+function renderLab3() {
+  const { base, showExp, showLog, showMirror, ptX } = state.lab3;
+  const isInc = base > 1;
+  const baseLabel = base === 0.5 ? '1/2 (0.5)' : base === 0.33 ? '1/3 (≈0.33)' : base === 0.25 ? '1/4 (0.25)' : String(base);
+
+  // SVG Coordinate system: x, y in [-5, 5], mapped to 360x360
+  const W = 360, H = 360, minV = -5, maxV = 5;
+  const toX = x => ((x - minV) / (maxV - minV)) * W;
+  const toY = y => H - ((y - minV) / (maxV - minV)) * H;
+
+  // Build exponential curve path y = base^x
+  let expPts = [];
+  for (let x = -5; x <= 5; x += 0.08) {
+    const y = Math.pow(base, x);
+    if (y >= -5.5 && y <= 5.5) expPts.push(`${toX(x).toFixed(1)},${toY(y).toFixed(1)}`);
+  }
+  const expPath = expPts.length ? 'M ' + expPts.join(' L ') : '';
+
+  // Build log curve path y = log_base(x) = ln(x)/ln(base)
+  let logPts = [];
+  for (let x = 0.02; x <= 5; x += 0.06) {
+    const y = Math.log(x) / Math.log(base);
+    if (y >= -5.5 && y <= 5.5) logPts.push(`${toX(x).toFixed(1)},${toY(y).toFixed(1)}`);
+  }
+  const logPath = logPts.length ? 'M ' + logPts.join(' L ') : '';
+
+  // Dynamic moving point on exp and its mirror twin on log
+  const py = Math.pow(base, ptX);
+  const inBoundsExp = py >= -5 && py <= 5 && ptX >= -5 && ptX <= 5;
+  const inBoundsLog = py >= 0.05 && py <= 5 && ptX >= -5 && ptX <= 5;
+
+  // Grid lines
+  let grid = '';
+  for (let v = -4; v <= 4; v++) {
+    const gx = toX(v), gy = toY(v);
+    grid += `<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="#eef2ff" stroke-width="1"/>`;
+    grid += `<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="#eef2ff" stroke-width="1"/>`;
+    if (v !== 0) {
+      grid += `<text x="${gx}" y="${toY(0)+14}" font-size="10" text-anchor="middle" fill="#94a3b8">${v}</text>`;
+      grid += `<text x="${toX(0)-8}" y="${gy+3}" font-size="10" text-anchor="end" fill="#94a3b8">${v}</text>`;
+    }
+  }
+
+  return `
+    <div class="card">
+      <h2>📈 Կենդանի գրաֆիկների լաբորատորիա</h2>
+      <p>Փոխիր <b>a</b> հիմքը և տես, թե ինչպես են վարվում <b>y = aˣ</b> (կապույտ) և <b>y = logₐ x</b> (կանաչ) գրաֆիկները։ Նկատիր՝ նրանք <b>y = x</b> ուղղի նկատմամբ հայելային արտապատկերումներ են։</p>
+
+      <div class="controls-row">
+        <div class="control-group">
+          <b>Ընտրիր հիմքը (a)՝</b>
+          ${[
+            { v: 0.33, l: '1/3' },
+            { v: 0.5, l: '1/2' },
+            { v: 1.5, l: '1.5' },
+            { v: 2, l: '2' },
+            { v: 3, l: '3' }
+          ].map(o => `<button class="chip-btn ${base===o.v?'active':''}" onclick="setLab3('base',${o.v})">a = ${o.l}</button>`).join('')}
+        </div>
+        <div class="control-group">
+          <label style="cursor:pointer"><input type="checkbox" ${showExp?'checked':''} onchange="setLab3('showExp',this.checked)"/> <span style="color:var(--blue);font-weight:700">y = aˣ</span></label>
+          <label style="cursor:pointer"><input type="checkbox" ${showLog?'checked':''} onchange="setLab3('showLog',this.checked)"/> <span style="color:var(--green);font-weight:700">y = logₐ x</span></label>
+          <label style="cursor:pointer"><input type="checkbox" ${showMirror?'checked':''} onchange="setLab3('showMirror',this.checked)"/> <span class="muted">y = x հայելի</span></label>
+        </div>
+      </div>
+
+      <div class="graph-layout">
+        <div class="graph-svg-wrap">
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:390px;display:block;margin:0 auto">
+            ${grid}
+            <!-- Axes -->
+            <line x1="0" y1="${toY(0)}" x2="${W}" y2="${toY(0)}" stroke="#64748b" stroke-width="1.8"/>
+            <line x1="${toX(0)}" y1="0" x2="${toX(0)}" y2="${H}" stroke="#64748b" stroke-width="1.8"/>
+            <text x="${W-12}" y="${toY(0)-6}" font-size="12" font-weight="700" fill="#475569">x</text>
+            <text x="${toX(0)+8}" y="14" font-size="12" font-weight="700" fill="#475569">y</text>
+
+            <!-- Mirror line y = x -->
+            ${showMirror ? `<line x1="${toX(-5)}" y1="${toY(-5)}" x2="${toX(5)}" y2="${toY(5)}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6,5"/>` : ''}
+
+            <!-- Exp curve -->
+            ${showExp ? `<path d="${expPath}" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/>` : ''}
+            ${showExp ? `<circle cx="${toX(0)}" cy="${toY(1)}" r="5.5" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+                         <text x="${toX(0)+9}" y="${toY(1)-6}" font-size="11.5" font-weight="800" fill="#2563eb">(0; 1)</text>` : ''}
+
+            <!-- Log curve -->
+            ${showLog ? `<path d="${logPath}" fill="none" stroke="#059669" stroke-width="3.2" stroke-linecap="round"/>` : ''}
+            ${showLog ? `<circle cx="${toX(1)}" cy="${toY(0)}" r="5.5" fill="#059669" stroke="#fff" stroke-width="2"/>
+                         <text x="${toX(1)+5}" y="${toY(0)+16}" font-size="11.5" font-weight="800" fill="#059669">(1; 0)</text>` : ''}
+
+            <!-- Interactive Twin Points -->
+            ${showExp && inBoundsExp ? `<circle cx="${toX(ptX)}" cy="${toY(py)}" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>` : ''}
+            ${showLog && inBoundsLog ? `<circle cx="${toX(py)}" cy="${toY(ptX)}" r="6" fill="#ec4899" stroke="#fff" stroke-width="2"/>` : ''}
+            ${showExp && showLog && inBoundsExp && inBoundsLog ? `<line x1="${toX(ptX)}" y1="${toY(py)}" x2="${toX(py)}" y2="${toY(ptX)}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3,3"/>` : ''}
+          </svg>
+          <div style="padding:6px 10px 0">
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+              <b>Շարժիր կետը (x = ${ptX.toFixed(1)})՝</b>
+              <input type="range" min="-2.5" max="2.5" step="0.1" value="${ptX}" oninput="setLab3('ptX',this.value)" style="flex:1"/>
+            </div>
+            <div class="muted" style="font-size:12.5px;margin-top:4px;text-align:center">
+              🟠 (${ptX.toFixed(1)}; ${py.toFixed(2)}) ցուցչայինի վրա &nbsp;↔&nbsp; 🩷 (${py.toFixed(2)}; ${ptX.toFixed(1)}) լոգարիթմի վրա
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sign-gate-card ${isInc ? 'gate-keep' : 'gate-flip'}" style="margin-top:0">
+            Հիմքը՝ a = ${baseLabel}<br/>
+            ${isInc ? '↗️ a > 1 → Երկու ֆունկցիան էլ ԱՃՈՂ են' : '↘️ 0 < a < 1 → Երկու ֆունկցիան էլ ՆՎԱԶՈՂ են'}
+          </div>
+
+          <table class="prop-table">
+            <thead>
+              <tr>
+                <th>Հատկություն</th>
+                <th style="color:var(--blue)">y = aˣ</th>
+                <th style="color:var(--green)">y = logₐ x</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Որոշման տիրույթ</b></td>
+                <td>(−∞; +∞)</td>
+                <td><b>(0; +∞)</b></td>
+              </tr>
+              <tr>
+                <td><b>Արժեքների տիրույթ</b></td>
+                <td><b>(0; +∞)</b></td>
+                <td>(−∞; +∞)</td>
+              </tr>
+              <tr>
+                <td><b>Միշտ անցնում է</b></td>
+                <td><b>(0; 1)</b></td>
+                <td><b>(1; 0)</b></td>
+              </tr>
+              <tr>
+                <td><b>Վարքագիծը հիմա</b></td>
+                <td>${isInc ? 'Աճող ↗' : 'Նվազող ↘'}</td>
+                <td>${isInc ? 'Աճող ↗' : 'Նվազող ↘'}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* --- LAB 4: 5 Equation Types Explorer --- */
+function setLab4(idx) {
+  playTone('click');
+  state.lab4.eqType = idx;
+  render();
+}
+
+function renderLab4() {
+  const types = [
+    {
+      name: '1. Պարզագույն',
+      form: `${M.pow('a', 'x')} = b`,
+      example: `${M.pow('2', 'x')} = 8`,
+      steps: [
+        'Նայիր աջ կողմին՝ եթե b ≤ 0, անմիջապես գրիր «լուծում չունի» (օր.՝ 2ˣ = −4 → ∅)։',
+        'Եթե b > 0, ներկայացրու b-ն որպես a-ի աստիճան՝ 2ˣ = 2³։',
+        'Հավասարեցրու ցուցիչները՝ <b>x = 3</b>։'
+      ]
+    },
+    {
+      name: '2. Նույն հիմքին բերվող',
+      form: `${M.pow('a', 'f(x)')} = ${M.pow('a', 'g(x)')}`,
+      example: `${M.pow('9', 'x')} = 27`,
+      steps: [
+        'Երկու կողմն էլ բեր նույն հիմքի (3)՝ (3²)ˣ = 3³։',
+        'Պարզեցրու ցուցիչը՝ 3²ˣ = 3³։',
+        'Հավասարեցրու ցուցիչները՝ 2x = 3 ⟹ <b>x = 1.5</b>։'
+      ]
+    },
+    {
+      name: '3. Փակագծից դուրս բերում',
+      form: `k·${M.pow('a', 'x+1')} + m·${M.pow('a', 'x')} = c`,
+      example: `${M.pow('2', 'x+1')} + ${M.pow('2', 'x')} = 12`,
+      steps: [
+        'Բաժանիր գումարը՝ 2ˣ⁺¹ = 2ˣ · 2։',
+        'Ընդհանուր 2ˣ-ը դուրս բեր փակագծից՝ 2ˣ(2 + 1) = 12 ⟹ 3 · 2ˣ = 12։',
+        'Բաժանիր 3-ի՝ 2ˣ = 4 ⟹ <b>x = 2</b>։'
+      ]
+    },
+    {
+      name: '4. Փոփոխականի փոխարինում',
+      form: `A·${M.pow('a', '2x')} + B·${M.pow('a', 'x')} + C = 0`,
+      example: `${M.pow('4', 'x')} − 5·${M.pow('2', 'x')} + 4 = 0`,
+      steps: [
+        'Նշանակիր t = 2ˣ (միշտ հիշիր՝ t > 0)։ Այդ դեպքում 4ˣ = t²։',
+        'Լուծիր քառակուսային հավասարումը՝ t² − 5t + 4 = 0 ⟹ t₁ = 1, t₂ = 4։',
+        'Վերադարձիր x-ին՝ 2ˣ = 1 (x = 0) և 2ˣ = 4 (x = 2)։'
+      ]
+    },
+    {
+      name: '5. Լոգարիթմով լուծում',
+      form: `${M.pow('a', 'x')} = b (երբ ամբողջ ցուցիչ չկա)`,
+      example: `${M.pow('2', 'x')} = 5`,
+      steps: [
+        '5-ը 2-ի ամբողջ աստիճան չէ (2² = 4, 2³ = 8)։',
+        'Օգտվիր լոգարիթմի սահմանումից՝ 2ˣ = 5 ⟺ <b>x = log₂ 5</b>։'
+      ]
+    }
+  ];
+
+  const t = types[state.lab4.eqType];
+  return `
+    <div class="card">
+      <h2>⚖️ Ցուցչային հավասարումների 5 հիմնական տեսակները</h2>
+      <p>Գրեթե բոլոր դպրոցական ցուցչային հավասարումները պատկանում են այս 5 տեսակներից մեկին։ Սեղմիր յուրաքանչյուրի վրա՝ լուծման քայլերը տեսնելու համար։</p>
+
+      <div class="controls-row">
+        ${types.map((item, idx) => `
+          <button class="chip-btn ${state.lab4.eqType===idx?'active':''}" onclick="setLab4(${idx})">${item.name}</button>
+        `).join('')}
+      </div>
+
+      <div class="lab-box">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px">
+          <div>
+            <span class="muted" style="font-size:13px;font-weight:700">ԸՆԴՀԱՆՈՒՐ ՏԵՍՔԸ</span>
+            <div style="font-size:19px;font-weight:800;color:var(--primary)">${t.form}</div>
+          </div>
+          <div style="background:#fff;padding:10px 16px;border-radius:12px;border:1.5px solid #c7d2fe">
+            <span class="muted" style="font-size:12px;font-weight:700;display:block">ՕՐԻՆԱԿ</span>
+            <span style="font-size:20px;font-weight:800">${t.example}</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${t.steps.map((s, i) => `
+            <div class="step-done-row" style="margin:0;background:#fff;border-left-color:var(--primary);color:var(--text)">
+              <span style="background:var(--primary);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">${i+1}</span>
+              <span>${s}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* --- LAB 5: Sign Gate & Number Line Simulator --- */
+function setLab5(key, val) {
+  playTone('click');
+  state.lab5[key] = key === 'sign' ? val : Number(val);
+  render();
+}
+
+function flipSign(s) {
+  return { '>': '<', '<': '>', '>=': '<=', '<=': '>=' }[s] || s;
+}
+function signSymbol(s) {
+  return { '>': '>', '<': '<', '>=': '≥', '<=': '≤' }[s] || s;
+}
+
+function renderNumberLineSVG(nl) {
+  if (!nl) return '';
+  const W = 440, H = 76;
+  if (nl.op === 'all') {
+    return `
+      <div class="numline-box">
+        <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:4px">Թվային առանցք՝ ամբողջ առանցքը (−∞; +∞)</div>
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:440px">
+          <line x1="20" y1="38" x2="420" y2="38" stroke="#10b981" stroke-width="6"/>
+          <polygon points="424,38 412,31 412,45" fill="#10b981"/>
+          <polygon points="16,38 28,31 28,45" fill="#10b981"/>
+          <text x="220" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">Ցանկացած x ∈ ℝ</text>
+        </svg>
+      </div>
+    `;
+  }
+
+  const val = nl.val;
+  const cx = 220;
+  const isRight = nl.op === '>' || nl.op === '>=';
+  const isClosed = nl.op === '>=' || nl.op === '<=';
+  const intervalText = nl.op === '>' ? `(${val}; +∞)`
+    : nl.op === '>=' ? `[${val}; +∞)`
+    : nl.op === '<' ? `(−∞; ${val})`
+    : `(−∞; ${val}]`;
+
+  return `
+    <div class="numline-box">
+      <div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:2px">
+        Պատասխանը թվային առանցքի վրա՝ <b>x ${signSymbol(nl.op)} ${val}</b> &nbsp;կամ&nbsp; <b>${intervalText}</b>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:440px">
+        <!-- Base axis -->
+        <line x1="24" y1="36" x2="416" y2="36" stroke="#94a3b8" stroke-width="2.5"/>
+        <polygon points="422,36 411,30 411,42" fill="#94a3b8"/>
+        <!-- Highlighted ray -->
+        ${isRight
+          ? `<line x1="${cx}" y1="36" x2="410" y2="36" stroke="#4f46e5" stroke-width="6.5"/>
+             <rect x="${cx}" y="22" width="${410-cx}" height="14" fill="rgba(79,70,229,0.16)"/>`
+          : `<line x1="28" y1="36" x2="${cx}" y2="36" stroke="#4f46e5" stroke-width="6.5"/>
+             <rect x="28" y="22" width="${cx-28}" height="14" fill="rgba(79,70,229,0.16)"/>`
+        }
+        <!-- Point circle -->
+        <circle cx="${cx}" cy="36" r="7.5" fill="${isClosed ? '#4f46e5' : '#ffffff'}" stroke="#4f46e5" stroke-width="3"/>
+        <text x="${cx}" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#1e293b">${val}</text>
+        <text x="28" y="60" font-size="12" fill="#64748b">−∞</text>
+        <text x="396" y="60" font-size="12" fill="#64748b">+∞</text>
+      </svg>
+    </div>
+  `;
+}
+
+function renderLab5() {
+  const { base, sign, rhsExp } = state.lab5;
+  const keep = base > 1;
+  const finalOp = keep ? sign : flipSign(sign);
+  const baseHtml = base === 2 ? '2' : `(${M.frac('1', '2')})`;
+  const rhsVal = base === 2 ? Math.pow(2, rhsExp) : M.frac('1', Math.pow(2, rhsExp));
+
+  return `
+    <div class="card">
+      <h2>🚦 Ցուցչային անհավասարումների «Նշանի դարպասը»</h2>
+      <p>Անհավասարումները գրեթե նույնն են, ինչ հավասարումները՝ ընդամենը <b>ՄԵԿ</b> կարևոր կանոնով։ Փորձիր փոխել հիմքը՝ <b>2</b> և <b>1/2</b>, և հետևիր նշանին։</p>
+
+      <div class="lab-box">
+        <div class="controls-row">
+          <div class="control-group">
+            <b>Հիմքը (a)՝</b>
+            <button class="chip-btn ${base===2?'active':''}" onclick="setLab5('base',2)">a = 2 (մեծ է 1-ից)</button>
+            <button class="chip-btn ${base===0.5?'active':''}" onclick="setLab5('base',0.5)">a = 1/2 (փոքր է 1-ից)</button>
+          </div>
+          <div class="control-group">
+            <b>Նշանը՝</b>
+            ${['>', '>=', '<', '<='].map(s => `
+              <button class="chip-btn ${sign===s?'active':''}" onclick="setLab5('sign','${s}')">${signSymbol(s)}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="text-center math-big" style="margin:10px 0">
+          ${baseHtml}<sup>x</sup> ${signSymbol(sign)} ${rhsVal}
+          &nbsp;⟹&nbsp;
+          ${baseHtml}<sup>x</sup> ${signSymbol(sign)} ${baseHtml}<sup>${rhsExp}</sup>
+        </div>
+
+        <div class="sign-gate-card ${keep ? 'gate-keep' : 'gate-flip'}">
+          ${keep
+            ? `🟢 Հիմքը 2 > 1 է → ՆՇԱՆԸ ՊԱՀՊԱՆՎՈՒՄ Է → <span style="font-size:21px">x ${signSymbol(finalOp)} ${rhsExp}</span>`
+            : `🔄 Հիմքը 0 < 1/2 < 1 է → ՆՇԱՆԸ ՇՐՋՎՈՒՄ Է (${signSymbol(sign)} → ${signSymbol(finalOp)}) → <span style="font-size:21px">x ${signSymbol(finalOp)} ${rhsExp}</span>`
+          }
+        </div>
+
+        ${renderNumberLineSVG({ op: finalOp, val: rhsExp })}
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+   QUIZ / PRACTICE GAME ENGINE
+===================================================================== */
+function renderQuiz(mod) {
+  if (state.quizFinished) return renderQuizSummary(mod);
+
+  const q = mod.questions[state.qIndex];
+  const pct = Math.round((state.qIndex / mod.questions.length) * 100);
+
+  let body = '';
+  if (q.type === 'choice') body = renderChoiceQuestion(q);
+  if (q.type === 'builder') body = renderBuilderQuestion(q);
+  if (q.type === 'steps') body = renderStepsQuestion(q);
+
+  return `
+    <div class="card">
+      <div class="quiz-progress-wrap">
+        <span style="font-weight:800;font-size:14px;color:var(--primary)">Հարց ${state.qIndex + 1} / ${mod.questions.length}</span>
+        <div class="quiz-bar"><div class="quiz-bar-fill" style="width:${pct}%"></div></div>
+        <span style="font-weight:700;font-size:13.5px;color:var(--green)">✓ ${state.correctCount}</span>
+      </div>
+
+      <span class="q-badge">${q.badge}</span>
+      <h2 class="q-prompt">${q.prompt}</h2>
+      <p class="q-sub">${q.sub}</p>
+
+      ${body}
+
+      ${state.hintVisible ? `<div class="hint-box">💡 <b>Հուշում․</b> ${getCurrentHint(q)}</div>` : ''}
+
+      ${state.lastFeedback ? `
+        <div class="feedback-box ${state.lastFeedback.ok ? 'ok' : 'bad'}">
+          <b>${state.lastFeedback.ok ? '🎉 Ճիշտ է։' : '🤔 Փորձիր ևս մեկ անգամ․'}</b> ${state.lastFeedback.text}
+          ${state.lastFeedback.ok && q.numberLine ? renderNumberLineSVG(q.numberLine) : ''}
+        </div>
+      ` : ''}
+
+      <div class="actions-row">
+        <div>
+          ${!state.answered ? `<button class="btn btn-amber btn-sm" onclick="showHint()">💡 Հուշում</button>` : ''}
+          <button class="btn btn-outline btn-sm" style="margin-left:6px" onclick="toggleCheatSheet(true)">📖 Հուշաթերթ</button>
+        </div>
+        <div>
+          ${state.answered ? `
+            <button class="btn btn-primary" onclick="nextQuestion()">
+              ${state.qIndex + 1 < mod.questions.length ? 'Հաջորդ հարցը →' : 'Տեսնել արդյունքը 🏆'}
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function getCurrentHint(q) {
+  if (q.type === 'steps') return q.steps[state.stepIndex].hint;
+  return q.hint;
+}
+
+function showHint() {
+  playTone('click');
+  state.hintVisible = true;
+  render();
+}
+
+/* --- Choice Question --- */
+function renderChoiceQuestion(q) {
+  return `
+    <div class="options-grid">
+      ${q.options.map((opt, idx) => {
+        let cls = '';
+        if (state.answered && idx === q.answer) cls = 'correct';
+        else if (state.wrongIdx === idx) cls = 'wrong';
+        return `
+          <button class="option-btn ${cls}" ${state.answered ? 'disabled' : ''} onclick="submitChoice(${idx})">
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function submitChoice(idx) {
+  const mod = MODULES.find(m => m.id === state.moduleId);
+  const q = mod.questions[state.qIndex];
+  if (state.answered) return;
+
+  if (idx === q.answer) {
+    state.wrongIdx = null;
+    markQuestionCorrect(q.explain);
+  } else {
+    playTone('bad');
+    state.wrongIdx = idx;
+    state.hadWrongOnCurrent = true;
+    progress.streak = 0;
+    saveProgress();
+    state.lastFeedback = {
+      ok: false,
+      text: 'Սա ճիշտ տարբերակը չէր։ Կարող ես սեղմել «💡 Հուշում» կամ փորձել մյուս տարբերակը։'
+    };
+    render();
+  }
+}
+
+/* --- Builder Question (Expression Constructor) --- */
+function renderBuilderQuestion(q) {
+  const placedTiles = state.selectedTileIds.map(id => q.tiles.find(t => t.id === id));
+  return `
+    <div class="builder-zone">
+      ${placedTiles.length === 0
+        ? '<span class="builder-placeholder">👇 Սեղմիր ներքևի քարտերին՝ արտահայտությունը հավաքելու համար…</span>'
+        : placedTiles.map((t, i) => `
+            <button class="math-tile placed" ${state.answered ? 'disabled' : ''} onclick="removeBuilderTile(${i})" title="Սեղմիր հեռացնելու համար">${t.html}</button>
+          `).join('')
+      }
+    </div>
+
+    <div class="tile-bank">
+      ${q.tiles.map(t => {
+        const used = state.selectedTileIds.includes(t.id);
+        return `
+          <button class="math-tile" ${used || state.answered ? 'disabled' : ''} onclick="addBuilderTile('${t.id}')">${t.html}</button>
+        `;
+      }).join('')}
+    </div>
+
+    ${!state.answered ? `
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-success btn-sm" onclick="checkBuilder()">✓ Ստուգել</button>
+        <button class="btn btn-outline btn-sm" onclick="clearBuilder()">↺ Մաքրել</button>
+      </div>
+    ` : ''}
+  `;
+}
+
+function addBuilderTile(id) {
+  if (state.answered) return;
+  playTone('click');
+  if (!state.selectedTileIds.includes(id)) {
+    state.selectedTileIds.push(id);
+    state.lastFeedback = null;
+    render();
+  }
+}
+
+function removeBuilderTile(pos) {
+  if (state.answered) return;
+  playTone('click');
+  state.selectedTileIds.splice(pos, 1);
+  state.lastFeedback = null;
+  render();
+}
+
+function clearBuilder() {
+  playTone('click');
+  state.selectedTileIds = [];
+  state.lastFeedback = null;
+  render();
+}
+
+function checkBuilder() {
+  const mod = MODULES.find(m => m.id === state.moduleId);
+  const q = mod.questions[state.qIndex];
+  const cur = JSON.stringify(state.selectedTileIds);
+  const ok = q.validSequences.some(seq => JSON.stringify(seq) === cur);
+
+  if (ok) {
+    markQuestionCorrect(q.explain);
+  } else {
+    playTone('bad');
+    state.hadWrongOnCurrent = true;
+    progress.streak = 0;
+    saveProgress();
+    state.lastFeedback = {
+      ok: false,
+      text: 'Հավաքածդ արտահայտությունը դեռ լիովին ճիշտ չէ։ Սեղմիր քարտի վրա՝ այն հեռացնելու համար, կամ բացիր հուշումը։'
+    };
+    render();
+  }
+}
+
+/* --- Step-by-Step Guided Solver --- */
+function renderStepsQuestion(q) {
+  const step = q.steps[state.stepIndex];
+  return `
+    <div class="steps-notebook">
+      ${state.completedSteps.map((txt, i) => `
+        <div class="step-done-row">✓ Քայլ ${i + 1}՝ &nbsp;<span>${txt}</span></div>
+      `).join('')}
+
+      ${!state.answered ? `
+        <div class="step-active-label">${step.ask}</div>
+        <div class="options-grid" style="margin:10px 0 4px">
+          ${step.options.map((opt, idx) => `
+            <button class="option-btn ${state.wrongIdx === idx ? 'wrong' : ''}" onclick="submitStep(${idx})">
+              <span>${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function submitStep(idx) {
+  const mod = MODULES.find(m => m.id === state.moduleId);
+  const q = mod.questions[state.qIndex];
+  const step = q.steps[state.stepIndex];
+
+  if (idx === step.answer) {
+    state.wrongIdx = null;
+    state.hintVisible = false;
+    state.lastFeedback = null;
+    state.completedSteps.push(step.summary);
+
+    if (state.stepIndex + 1 < q.steps.length) {
+      playTone('ok');
+      state.stepIndex++;
+      render();
+    } else {
+      markQuestionCorrect(q.explain);
+    }
+  } else {
+    playTone('bad');
+    state.wrongIdx = idx;
+    state.hadWrongOnCurrent = true;
+    progress.streak = 0;
+    saveProgress();
+    state.lastFeedback = {
+      ok: false,
+      text: 'Այս քայլի ընտրությունը ճիշտ չէր։ Կարդա քայլի պայմանը կամ օգտվիր «💡 Հուշում» կոճակից։'
+    };
+    render();
+  }
+}
+
+function markQuestionCorrect(explainText) {
+  playTone('ok');
+  state.answered = true;
+  if (!state.hadWrongOnCurrent) {
+    state.correctCount++;
+    progress.xp += 15;
+    progress.streak += 1;
+  } else {
+    progress.xp += 8;
+  }
+  saveProgress();
+  state.lastFeedback = { ok: true, text: explainText };
+  render();
+}
+
+function nextQuestion() {
+  playTone('click');
+  const mod = MODULES.find(m => m.id === state.moduleId);
+  if (state.qIndex + 1 < mod.questions.length) {
+    state.qIndex++;
+    state.hadWrongOnCurrent = false;
+    state.answered = false;
+    state.hintVisible = false;
+    state.lastFeedback = null;
+    state.wrongIdx = null;
+    state.selectedTileIds = [];
+    state.stepIndex = 0;
+    state.completedSteps = [];
+    render();
+  } else {
+    finishModule(mod);
+  }
+}
+
+function finishModule(mod) {
+  playTone('win');
+  state.quizFinished = true;
+  const total = mod.questions.length;
+  const ratio = state.correctCount / total;
+  const earnedStars = ratio >= 0.85 ? 3 : ratio >= 0.55 ? 2 : 1;
+  const prev = progress.stars[mod.id] || 0;
+  if (earnedStars > prev) progress.stars[mod.id] = earnedStars;
+  progress.xp += 25;
+  saveProgress();
+  render();
+}
+
+function renderQuizSummary(mod) {
+  const total = mod.questions.length;
+  const ratio = state.correctCount / total;
+  const earnedStars = ratio >= 0.85 ? 3 : ratio >= 0.55 ? 2 : 1;
+  const idx = MODULES.findIndex(m => m.id === mod.id);
+  const nextMod = MODULES[idx + 1];
+
+  return `
+    <div class="card summary-box">
+      <div style="font-size:48px">${mod.isBoss ? '🏆' : '🎉'}</div>
+      <h2>«${mod.title}» փուլն ավարտված է։</h2>
+      <div class="big-stars" style="color:#f59e0b">${renderStars(earnedStars)}</div>
+      <p style="font-size:17px;margin:8px 0">
+        Առաջին փորձից ճիշտ՝ <b>${state.correctCount} / ${total}</b> հարց · +25 բոնուս XP ⚡
+      </p>
+      <p class="muted">
+        ${earnedStars === 3 ? 'Ֆանտաստիկ արդյունք։ Դու հիանալի տիրապետեցիր այս թեմային։' :
+          earnedStars === 2 ? 'Շատ լավ աշխատանք։ Եթե ուզում ես 3 աստղ, կարող ես կրկնել խաղը։' :
+          'Լավ սկիզբ է։ Վերադարձիր լաբորատորիա, նորից փորձիր ու շատ հեշտ կստացվի։'}
+      </p>
+
+      ${mod.isBoss ? `
+        <div class="certificate">
+          <div style="font-size:13px;font-weight:800;letter-spacing:1.5px;color:#b45309">ՀԱՂԹԱՆԱԿԻ ՎԿԱՅԱԿԱՆ</div>
+          <h2 style="margin:8px 0;color:var(--primary)">🎓 ԼոգոԱշխարհի Հետազոտող</h2>
+          <p style="margin:6px 0">Հաջողությամբ անցել է <b>«Ցուցչային և լոգարիթմական ֆունկցիաներ»</b> ինտերակտիվ դասընթացը՝ լոգարիթմներից մինչև ցուցչային հավասարումներ և անհավասարումներ։</p>
+          <div style="margin-top:12px;font-weight:800;color:var(--green)">Ընդհանուր աստղեր՝ ⭐ ${getTotalStars()} / 21 &nbsp;|&nbsp; ⚡ ${progress.xp} XP</div>
+        </div>
+      ` : ''}
+
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+        <button class="btn btn-outline" onclick="openModule('${mod.id}', 'play')">↺ Խաղալ նորից</button>
+        ${nextMod ? `<button class="btn btn-primary" onclick="openModule('${nextMod.id}')">Հաջորդ փուլը՝ ${nextMod.title} →</button>` : ''}
+        <button class="btn btn-outline" onclick="goHome()">🏠 Վերադառնալ քարտեզ</button>
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+   INIT
+===================================================================== */
+render();
+</script>
+</body>
+</html>
