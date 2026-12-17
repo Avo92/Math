@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Կոսինուսի Առաքելություն — Ինտերակտիվ Խաղ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f4f6fb;
+      --content: #eef2f9;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #4f46e5;
+      --primary-foreground: #ffffff;
+      --secondary: #e0e7ff;
+      --secondary-foreground: #3730a3;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #9333ea;
+      --chart-4: #ea580c;
+    }
+
+    html.dark {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #1e293b;
+      --card-border: #334155;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #6366f1;
+      --primary-foreground: #ffffff;
+      --secondary: #312e81;
+      --secondary-foreground: #c7d2fe;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #60a5fa;
+      --chart-2: #c084fc;
+      --chart-4: #fb923c;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-42px) scale(1.25); opacity: 0; }
+    }
+    .animate-pop { animation: popIn 0.25s ease-out; }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+    .float-badge { animation: floatUp 0.9s ease-out forwards; }
+    input[type="range"] {
+      accent-color: var(--primary);
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .tab-btn[aria-selected="false"] {
+      background-color: var(--card);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .tab-btn[aria-selected="false"]:hover {
+      color: var(--foreground);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen transition-colors duration-200">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
+      <div class="space-y-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+            Երկրաչափություն • Գլուխ II
+          </span>
+          <span class="text-xs text-[var(--muted-foreground)] font-mono">a² = b² + c² − 2bc·cos α</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Կոսինուսի Առաքելություն</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Հետազոտիր եռանկյունը, կառուցիր կամուրջներ և մրցիր դասարանի հետ՝ տիրապետելով կոսինուսների թեորեմին։
+        </p>
+      </div>
+
+      <!-- Score Pill + Theme Toggle -->
+      <div class="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
+        <div class="flex items-center gap-3 bg-[var(--content)] border border-[var(--border)] rounded-xl px-3.5 py-2">
+          <div class="text-center">
+            <div class="text-xs text-[var(--muted-foreground)]">Միավոր</div>
+            <div id="global-score" class="text-lg font-bold tabular-nums text-[var(--primary)]">0</div>
+          </div>
+          <div class="h-7 w-px bg-[var(--border)]"></div>
+          <div class="text-center">
+            <div class="text-xs text-[var(--muted-foreground)]">Շարք</div>
+            <div id="global-streak" class="text-lg font-bold tabular-nums">0 🔥</div>
+          </div>
+        </div>
+        <button id="theme-toggle" onclick="toggleTheme()" title="Փոխել թեման"
+          class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer text-base">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode Tabs -->
+    <nav class="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Խաղի ռեժիմներ">
+      <button id="tab-mission" role="tab" aria-selected="true" onclick="switchTab('mission')"
+        class="tab-btn px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer flex items-center gap-2">
+        <span>🌉</span>
+        <span>Կամուրջի Առաքելություն</span>
+      </button>
+      <button id="tab-lab" role="tab" aria-selected="false" onclick="switchTab('lab')"
+        class="tab-btn px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer flex items-center gap-2">
+        <span>📐</span>
+        <span>Փորձարան (Նկ. 69–70)</span>
+      </button>
+      <button id="tab-blitz" role="tab" aria-selected="false" onclick="switchTab('blitz')"
+        class="tab-btn px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer flex items-center gap-2">
+        <span>⚡</span>
+        <span>Դասարանական Բլից</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: MISSION GAME ==================== -->
+    <section id="panel-mission" class="space-y-4 animate-pop">
+      <!-- Progress Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="flex items-center gap-2">
+            <span id="mission-level-badge" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-xs">
+              Մակարդակ 1 / 8
+            </span>
+            <span id="mission-title" class="font-semibold">Պյութագորասի տաքացում</span>
+          </div>
+          <div id="mission-stars" class="flex items-center gap-1 text-sm" aria-label="Աստղեր"></div>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--content)] overflow-hidden border border-[var(--border)]">
+          <div id="mission-progress-bar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 12.5%"></div>
+        </div>
+      </div>
+
+      <!-- Main Mission Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- SVG Visual Stage -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between gap-3 relative overflow-hidden shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <p id="mission-story" class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed"></p>
+          </div>
+
+          <div class="w-full flex items-center justify-center bg-[var(--content)] border border-[var(--border)] rounded-xl p-2 relative">
+            <svg id="mission-svg" viewBox="0 0 460 280" class="w-full max-w-[460px] h-auto" role="img" aria-label="Եռանկյան խնդրի գծագիր"></svg>
+            <div id="mission-float-layer" class="pointer-events-none absolute inset-0 flex items-center justify-center"></div>
+          </div>
+
+          <!-- Quick Reference Cosine Table -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--card-border)] text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">Արագ հուշաթերթիկ.</span>
+            <div class="flex flex-wrap gap-1.5 font-mono">
+              <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">cos 60° = 0.5</span>
+              <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">cos 90° = 0</span>
+              <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">cos 120° = −0.5</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question & Controls -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-sm">
+          <div class="space-y-4">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-semibold mb-1">Առաջադրանք</div>
+              <h2 id="mission-question" class="text-base sm:text-lg font-bold leading-snug"></h2>
+            </div>
+
+            <!-- Given Chips -->
+            <div id="mission-givens" class="grid grid-cols-3 gap-2"></div>
+
+            <!-- Options -->
+            <div id="mission-options" class="grid grid-cols-2 gap-2.5"></div>
+
+            <!-- Hint Box -->
+            <div id="mission-hint-box" class="hidden rounded-xl p-3 bg-[var(--content)] border border-[var(--border)] text-xs sm:text-sm space-y-1 animate-pop">
+              <div class="font-semibold text-[var(--primary)]">💡 Քայլ առ քայլ հուշում</div>
+              <div id="mission-hint-text" class="text-[var(--foreground)] font-mono leading-relaxed"></div>
+            </div>
+
+            <!-- Feedback Box -->
+            <div id="mission-feedback" class="hidden rounded-xl p-3 border text-xs sm:text-sm leading-relaxed animate-pop"></div>
+          </div>
+
+          <!-- Action Footer -->
+          <div class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--card-border)]">
+            <button id="btn-hint" onclick="toggleHint()"
+              class="px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm font-medium hover:border-[var(--primary)] transition cursor-pointer">
+              💡 Հուշում
+            </button>
+            <button id="btn-next-level" onclick="nextMissionLevel()" class="hidden px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90 transition cursor-pointer">
+              Հաջորդ մակարդակ →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Completion Banner -->
+      <div id="mission-complete-card" class="hidden bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-5 sm:p-6 text-center space-y-3 animate-pop shadow-sm">
+        <div class="text-3xl">🏆</div>
+        <h3 class="text-xl font-bold">Շնորհավորում ենք։ Դու անցար բոլոր 8 առաքելությունները։</h3>
+        <p id="mission-complete-summary" class="text-sm text-[var(--muted-foreground)] max-w-xl mx-auto"></p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button onclick="restartMissions()" class="px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold cursor-pointer">
+            🔄 Խաղալ նորից
+          </button>
+          <button onclick="switchTab('blitz')" class="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-semibold cursor-pointer">
+            ⚡ Անցնել Դասարանական Բլիցին
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: INTERACTIVE LAB ==================== -->
+    <section id="panel-lab" class="hidden space-y-4 animate-pop">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- SVG Interactive Triangle -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm sm:text-base font-bold">Կենդանի եռանկյուն ABC</h2>
+            <label class="inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer select-none px-3 py-1.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+              <input id="lab-coord-toggle" type="checkbox" class="accent-[var(--primary)] w-4 h-4 cursor-pointer" onchange="renderLab()" />
+              <span>Կոորդինատային ապացույց (Նկ. 70)</span>
+            </label>
+          </div>
+
+          <div class="w-full bg-[var(--content)] border border-[var(--border)] rounded-xl p-2 flex items-center justify-center">
+            <svg id="lab-svg" viewBox="0 0 460 300" class="w-full max-w-[460px] h-auto" role="img" aria-label="Ինտերակտիվ եռանկյուն"></svg>
+          </div>
+
+          <!-- Dynamic Angle Type Banner -->
+          <div id="lab-insight" class="rounded-xl p-3 border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm flex items-start gap-2.5"></div>
+        </div>
+
+        <!-- Sliders & Formula Breakdown -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-5 shadow-sm">
+          <div class="space-y-4">
+            <!-- Side b -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs sm:text-sm">
+                <label for="slider-b" class="font-semibold">Կողմ <span style="color: var(--chart-1)">b</span> (AC)</label>
+                <span id="val-b" class="font-mono font-bold tabular-nums">6</span>
+              </div>
+              <input id="slider-b" type="range" min="2" max="10" step="1" value="6" oninput="renderLab()" class="w-full cursor-pointer" />
+            </div>
+
+            <!-- Side c -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs sm:text-sm">
+                <label for="slider-c" class="font-semibold">Կողմ <span style="color: var(--chart-2)">c</span> (AB)</label>
+                <span id="val-c" class="font-mono font-bold tabular-nums">8</span>
+              </div>
+              <input id="slider-c" type="range" min="2" max="10" step="1" value="8" oninput="renderLab()" class="w-full cursor-pointer" />
+            </div>
+
+            <!-- Angle alpha -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs sm:text-sm">
+                <label for="slider-alpha" class="font-semibold">Անկյուն <span style="color: var(--chart-4)">α</span> (∠A)</label>
+                <span id="val-alpha" class="font-mono font-bold tabular-nums">60°</span>
+              </div>
+              <input id="slider-alpha" type="range" min="15" max="165" step="1" value="60" oninput="renderLab()" class="w-full cursor-pointer" />
+
+              <!-- Quick Snap Angles -->
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button onclick="setLabAngle(30)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">30°</button>
+                <button onclick="setLabAngle(45)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">45°</button>
+                <button onclick="setLabAngle(60)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">60°</button>
+                <button onclick="setLabAngle(90)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-[var(--primary)] text-[var(--primary-foreground)] font-bold cursor-pointer">90° (Պյութագորաս)</button>
+                <button onclick="setLabAngle(120)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">120°</button>
+                <button onclick="setLabAngle(150)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">150°</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Calculation Card -->
+          <div class="rounded-xl p-4 bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Կենդանի հաշվարկ</div>
+            <div class="font-mono text-xs sm:text-sm space-y-1.5 leading-relaxed">
+              <div class="text-[var(--muted-foreground)]">a² = b² + c² − 2·b·c·cos(α)</div>
+              <div id="lab-eq-sub" class="break-words"></div>
+              <div id="lab-eq-mid" class="break-words"></div>
+              <div class="pt-1.5 border-t border-[var(--border)] flex items-baseline justify-between">
+                <span class="font-sans text-xs text-[var(--muted-foreground)]">Երրորդ կողմը (a).</span>
+                <span id="lab-result-a" class="text-lg font-bold text-[var(--primary)] tabular-nums"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coordinate Proof Summary -->
+          <div id="lab-coord-box" class="hidden rounded-xl p-3.5 bg-[var(--content)] border border-[var(--primary)] text-xs space-y-1.5 animate-pop">
+            <div class="font-bold text-[var(--primary)]">📍 Կոորդինատային ապացույց (դասագրքի Նկ. 70)</div>
+            <div id="lab-coord-text" class="font-mono leading-relaxed text-[var(--foreground)]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CLASSROOM BLITZ ==================== -->
+    <section id="panel-blitz" class="hidden space-y-4 animate-pop">
+      <!-- Setup Screen -->
+      <div id="blitz-setup" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 text-center space-y-5 shadow-sm">
+        <div class="text-4xl">⚡</div>
+        <div class="space-y-1.5 max-w-lg mx-auto">
+          <h2 class="text-xl font-bold">Դասարանական Բլից-Մրցույթ (60 վայրկյան)</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Արագ հարցեր կոսինուսների թեորեմից, հատուկ անկյուններից և կոորդինատային ապացույցից։ Ընտրիր ռեժիմը և սկսիր։
+          </p>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="startBlitz('solo')"
+            class="px-5 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold cursor-pointer hover:opacity-90 transition">
+            👤 Մենակ խաղալ
+          </button>
+          <button onclick="startBlitz('teams')"
+            class="px-5 py-3 rounded-xl border-2 border-[var(--primary)] bg-[var(--content)] text-[var(--foreground)] text-sm font-bold cursor-pointer hover:opacity-90 transition">
+            👥 2 Թիմ (Թիմ A vs Թիմ B)
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Blitz Game -->
+      <div id="blitz-play" class="hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="px-3 py-1.5 rounded-xl bg-[var(--content)] border border-[var(--border)] font-mono text-base font-bold tabular-nums">
+              ⏱ <span id="blitz-timer">60</span>վ
+            </div>
+            <div id="blitz-turn-badge" class="hidden px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm"></div>
+          </div>
+
+          <div id="blitz-scoreboard" class="flex items-center gap-3 text-sm font-bold"></div>
+
+          <button onclick="stopBlitz()" class="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer">
+            Դադարեցնել
+          </button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+          <div class="space-y-2 text-center">
+            <span id="blitz-q-category" class="inline-block px-2.5 py-0.5 rounded-full text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
+            <h3 id="blitz-q-text" class="text-lg sm:text-xl font-bold leading-snug"></h3>
+          </div>
+
+          <div id="blitz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto"></div>
+
+          <div id="blitz-feedback" class="h-6 text-center text-sm font-semibold"></div>
+        </div>
+      </div>
+
+      <!-- Blitz Result -->
+      <div id="blitz-result" class="hidden bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-6 text-center space-y-4 animate-pop shadow-sm">
+        <div class="text-4xl">🎉</div>
+        <h3 id="blitz-result-title" class="text-xl font-bold"></h3>
+        <p id="blitz-result-sub" class="text-sm text-[var(--muted-foreground)]"></p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button onclick="resetBlitzToSetup()" class="px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold cursor-pointer">
+            🔄 Նոր մրցույթ
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ==================== THEME ====================
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-toggle').textContent = isDark ? '☀️' : '🌙';
+      try { localStorage.setItem('cosine-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    (function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem('cosine-theme'); } catch (e) {}
+      if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-toggle').textContent = '☀️';
+      }
+    })();
+
+    // ==================== GLOBAL STATE ====================
+    let globalScore = 0;
+    let globalStreak = 0;
+
+    function updateGlobalHUD(pointsDelta, isCorrect) {
+      if (isCorrect) {
+        globalScore += pointsDelta;
+        globalStreak += 1;
+      } else {
+        globalStreak = 0;
+      }
+      document.getElementById('global-score').textContent = globalScore;
+      document.getElementById('global-streak').textContent = `${globalStreak} 🔥`;
+    }
+
+    function switchTab(name) {
+      ['mission', 'lab', 'blitz'].forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        const active = t === name;
+        panel.classList.toggle('hidden', !active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      if (name === 'lab') renderLab();
+      if (name !== 'blitz' && blitzInterval) stopBlitz();
+    }
+
+    // ==================== MISSION LEVELS ====================
+    const MISSIONS = [
+      {
+        title: 'Պյութագորասի տաքացում',
+        story: 'Երկու կղզիների միջև կառուցիր կամուրջ։ Անկյունը ուղիղ է (90°), ուստի կոսինուսների թեորեմը վերածվում է Պյութագորասի թեորեմի։',
+        b: 3, c: 4, alpha: 90, find: 'side',
+        question: 'Գտիր անհայտ կողմի (a) երկարությունը։',
+        answer: '5',
+        options: ['5', '7', '6', '25'],
+        hint: 'a² = 3² + 4² − 2·3·4·cos(90°) = 9 + 16 − 0 = 25 → a = √25',
+        explain: 'Քանի որ cos 90° = 0, ստացվում է a² = 3² + 4² = 25, այսինքն՝ a = 5։ Սա Պյութագորասի ընդհանրացված թեորեմի մասնավոր դեպքն է։'
+      },
+      {
+        title: 'Հավասարակողմ գաղտնիք',
+        story: 'Ճանապարհորդը կանգնած է A կետում։ Երկու ուղղություններն էլ 6 կմ են, իսկ անկյունը՝ 60°։',
+        b: 6, c: 6, alpha: 60, find: 'side',
+        question: 'Որքա՞ն է B և C կետերի հեռավորությունը (a)։',
+        answer: '6',
+        options: ['6', '12', '8', '36'],
+        hint: 'a² = 6² + 6² − 2·6·6·(0.5) = 36 + 36 − 36 = 36',
+        explain: 'cos 60° = 0.5, ուստի 2·6·6·0.5 = 36։ Մնում է a² = 36, և a = 6 (եռանկյունը հավասարակողմ է)։'
+      },
+      {
+        title: 'Կղզիների կամուրջ',
+        story: 'Գետի երկու ափերին կան B և C նավահանգիստները։ Չափեցինք b = 5, c = 8 և անկյունը՝ 60°։',
+        b: 5, c: 8, alpha: 60, find: 'side',
+        question: 'Որքա՞ն երկար կամուրջ է պետք B-ից C (գտիր a-ն)։',
+        answer: '7',
+        options: ['7', '9', '6', '11'],
+        hint: 'a² = 5² + 8² − 2·5·8·(0.5) = 25 + 64 − 40 = 49',
+        explain: '25 + 64 = 89, հանում ենք 2·5·8·0.5 = 40 → a² = 49, որտեղից a = 7։'
+      },
+      {
+        title: 'Բութ անկյան թռիչք',
+        story: 'Զգո՛ւյշ եղիր. անկյունը բութ է (120°), իսկ cos 120° = −0.5։ Բացասական թիվը հանելիս գումարվում է։',
+        b: 3, c: 5, alpha: 120, find: 'side',
+        question: 'Գտիր a կողմի երկարությունը, երբ b = 3, c = 5, α = 120°։',
+        answer: '7',
+        options: ['7', '4', '8', '6'],
+        hint: 'a² = 3² + 5² − 2·3·5·(−0.5) = 9 + 25 + 15 = 49',
+        explain: 'Քանի որ −2·3·5·(−0.5) = +15, ստացվում է a² = 9 + 25 + 15 = 49, այսինքն՝ a = 7։'
+      },
+      {
+        title: 'Հսկա ճանապարհ',
+        story: 'Երկու ավտոմեքենա շարժվեցին A կետից 60° անկյան տակ՝ անցնելով 8 կմ և 15 կմ։',
+        b: 8, c: 15, alpha: 60, find: 'side',
+        question: 'Որքա՞ն է նրանց միջև հեռավորությունը (a)։',
+        answer: '13',
+        options: ['13', '17', '12', '14'],
+        hint: 'a² = 8² + 15² − 2·8·15·(0.5) = 64 + 225 − 120 = 169',
+        explain: '64 + 225 − 120 = 169, իսկ √169 = 13։ Հիանալի հաշվարկ է։'
+      },
+      {
+        title: 'Տիեզերական շրջադարձ',
+        story: 'Արբանյակից մինչև երկու կայան հեռավորությունները 7 և 8 են, իսկ անկյունը՝ 120°։',
+        b: 7, c: 8, alpha: 120, find: 'side',
+        question: 'Գտիր երկու կայանների միջև հեռավորությունը (a)։',
+        answer: '13',
+        options: ['13', '11', '15', '12'],
+        hint: 'a² = 7² + 8² − 2·7·8·(−0.5) = 49 + 64 + 56 = 169',
+        explain: '49 + 64 + 56 = 169 → a = √169 = 13։ Բութ անկյան դեպքում a²-ը միշտ մեծ է b² + c²-ից։'
+      },
+      {
+        title: 'Հակառակ առաքելություն՝ գտիր անկյունը',
+        story: 'Հայտնի են եռանկյան բոլոր երեք կողմերը՝ b = 5, c = 8, a = 7։ Օգտագործիր կոսինուսների թեորեմը հակառակ ուղղությամբ։',
+        b: 5, c: 8, a: 7, alpha: 60, find: 'angle',
+        question: 'Որքա՞ն է α անկյունը (∠A)։',
+        answer: '60°',
+        options: ['60°', '90°', '120°', '45°'],
+        hint: 'cos α = (b² + c² − a²) / (2bc) = (25 + 64 − 49) / 80 = 40 / 80 = 0.5',
+        explain: 'cos α = 0.5, ինչը համապատասխանում է սուր անկյան՝ α = 60°։'
+      },
+      {
+        title: 'Վարպետի փորձություն',
+        story: 'Եռանկյան կողմերն են՝ b = 3, c = 5, իսկ դիմացի կողմը՝ a = 7։ Որոշիր՝ սո՞ւր է, ուղի՞ղ, թե՞ բութ α անկյունը։',
+        b: 3, c: 5, a: 7, alpha: 120, find: 'angle',
+        question: 'Գտիր α անկյան չափը։',
+        answer: '120°',
+        options: ['120°', '60°', '90°', '150°'],
+        hint: 'cos α = (3² + 5² − 7²) / (2·3·5) = (9 + 25 − 49) / 30 = −15 / 30 = −0.5',
+        explain: 'cos α = −0.5, ուրեմն անկյունը բութ է՝ α = 120°։ Դու լիովին տիրապետեցիր թեորեմին։'
+      }
+    ];
+
+    let currentMissionIdx = 0;
+    let missionStarsEarned = new Array(MISSIONS.length).fill(0);
+    let missionWrongAttempts = 0;
+    let missionSolved = false;
+    let missionUsedHint = false;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderMission() {
+      const m = MISSIONS[currentMissionIdx];
+      missionWrongAttempts = 0;
+      missionSolved = false;
+      missionUsedHint = false;
+
+      document.getElementById('mission-complete-card').classList.add('hidden');
+      document.getElementById('mission-level-badge').textContent = `Մակարդակ ${currentMissionIdx + 1} / ${MISSIONS.length}`;
+      document.getElementById('mission-title').textContent = m.title;
+      document.getElementById('mission-story').textContent = m.story;
+      document.getElementById('mission-question').textContent = m.question;
+      document.getElementById('mission-progress-bar').style.width = `${((currentMissionIdx + 1) / MISSIONS.length) * 100}%`;
+
+      const starsEl = document.getElementById('mission-stars');
+      starsEl.innerHTML = missionStarsEarned.map((s, idx) => {
+        if (s > 0) return `<span title="Մակարդակ ${idx + 1}">⭐</span>`;
+        if (idx === currentMissionIdx) return `<span title="Ընթացիկ" class="opacity-90">🔵</span>`;
+        return `<span class="opacity-30">☆</span>`;
+      }).join('');
+
+      const givensEl = document.getElementById('mission-givens');
+      if (m.find === 'side') {
+        givensEl.innerHTML = `
+          <div class="rounded-xl p-2.5 bg-[var(--content)] border border-[var(--border)] text-center">
+            <div class="text-xs text-[var(--muted-foreground)]">Կողմ b</div>
+            <div class="text-base font-bold font-mono" style="color: var(--chart-1)">${m.b}</div>
+          </div>
+          <div class="rounded-xl p-2.5 bg-[var(--content)] border border-[var(--border)] text-center">
+            <div class="text-xs text-[var(--muted-foreground)]">Կողմ c</div>
+            <div class="text-base font-bold font-mono" style="color: var(--chart-2)">${m.c}</div>
+          </div>
+          <div class="rounded-xl p-2.5 bg-[var(--content)] border border-[var(--border)] text-center">
+            <div class="text-xs text-[var(--muted-foreground)]">Անկյուն α</div>
+            <div class="text-base font-bold font-mono" style="color: var(--chart-4)">${m.alpha}°</div>
+          </div>
+        `;
+      } else {
+        givensEl.innerHTML = `
+          <div class="rounded-xl p-2.5 bg-[var(--content)] border border-[var(--border)] text-center">
+            <div class="text-xs text-[var(--muted-foreground)]">Կողմ b</div>
+            <div class="text-base font-bold font-mono" style="color: var(--chart-1)">${m.b}</div>
+          </div>
+          <div class="rounded-xl p-2.5 bg-[var(--content)] border border-[var(--border)] text-center">
+            <div class="text-xs text-[var(--muted-foreground)]">Կողմ c</div>
+            <div class="text-base font-bold font-mono" style="color: var(--chart-2)">${m.c}</div>
+          </div>
+          <div class="rounded-xl p-2.5 bg-[var(--content)] border border-[var(--border)] text-center">
+            <div class="text-xs text-[var(--muted-foreground)]">Կողմ a</div>
+            <div class="text-base font-bold font-mono" style="color: var(--primary)">${m.a}</div>
+          </div>
+        `;
+      }
+
+      const optsEl = document.getElementById('mission-options');
+      const shuffled = shuffleArray(m.options);
+      optsEl.innerHTML = shuffled.map(opt => `
+        <button onclick="checkMissionAnswer(this, '${opt}')"
+          class="mission-opt py-3 px-4 rounded-xl border-2 border-[var(--border)] bg-[var(--content)] text-base font-bold font-mono hover:border-[var(--primary)] transition cursor-pointer">
+          ${opt}
+        </button>
+      `).join('');
+
+      document.getElementById('mission-hint-box').classList.add('hidden');
+      document.getElementById('mission-hint-text').textContent = m.hint;
+      document.getElementById('mission-feedback').classList.add('hidden');
+      document.getElementById('btn-next-level').classList.add('hidden');
+
+      drawTriangleSVG('mission-svg', {
+        b: m.b,
+        c: m.c,
+        alpha: m.alpha,
+        showCoords: false,
+        hideA: m.find === 'side',
+        hideAlpha: m.find === 'angle',
+        solved: false
+      });
+    }
+
+    function toggleHint() {
+      const box = document.getElementById('mission-hint-box');
+      box.classList.toggle('hidden');
+      missionUsedHint = true;
+    }
+
+    function checkMissionAnswer(btn, chosen) {
+      if (missionSolved) return;
+      const m = MISSIONS[currentMissionIdx];
+      const fb = document.getElementById('mission-feedback');
+
+      if (chosen === m.answer) {
+        missionSolved = true;
+        btn.style.borderColor = 'var(--success)';
+        btn.style.backgroundColor = 'color-mix(in srgb, var(--success) 16%, transparent)';
+        document.querySelectorAll('.mission-opt').forEach(b => b.disabled = true);
+
+        const pts = Math.max(10, 30 - missionWrongAttempts * 10 - (missionUsedHint ? 5 : 0));
+        updateGlobalHUD(pts, true);
+        missionStarsEarned[currentMissionIdx] = missionWrongAttempts === 0 ? 3 : 2;
+
+        fb.classList.remove('hidden');
+        fb.style.borderColor = 'var(--success)';
+        fb.style.backgroundColor = 'color-mix(in srgb, var(--success) 10%, transparent)';
+        fb.innerHTML = `<div class="font-bold mb-1" style="color: var(--success)">✅ Ճիշտ է (+${pts} միավոր)</div><div>${m.explain}</div>`;
+
+        drawTriangleSVG('mission-svg', {
+          b: m.b,
+          c: m.c,
+          alpha: m.alpha,
+          showCoords: false,
+          hideA: false,
+          hideAlpha: false,
+          solved: true
+        });
+
+        const layer = document.getElementById('mission-float-layer');
+        layer.innerHTML = `<div class="float-badge px-4 py-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm shadow">+${pts} ⭐</div>`;
+
+        const nextBtn = document.getElementById('btn-next-level');
+        nextBtn.classList.remove('hidden');
+        nextBtn.textContent = currentMissionIdx === MISSIONS.length - 1 ? 'Ավարտել առաքելությունը 🏆' : 'Հաջորդ մակարդակ →';
+
+        document.getElementById('mission-stars').innerHTML = missionStarsEarned.map((s, idx) => {
+          if (s > 0) return `<span title="Մակարդակ ${idx + 1}">⭐</span>`;
+          return `<span class="opacity-30">☆</span>`;
+        }).join('');
+      } else {
+        missionWrongAttempts += 1;
+        updateGlobalHUD(0, false);
+        btn.classList.add('animate-shake');
+        btn.style.borderColor = 'var(--error)';
+        btn.disabled = true;
+        setTimeout(() => btn.classList.remove('animate-shake'), 380);
+
+        fb.classList.remove('hidden');
+        fb.style.borderColor = 'var(--error)';
+        fb.style.backgroundColor = 'color-mix(in srgb, var(--error) 10%, transparent)';
+        fb.innerHTML = `<div class="font-bold" style="color: var(--error)">❌ Փորձիր նորից</div><div>Ստուգիր նշանը (−2bc·cos α) և մի մոռացիր քառակուսի արմատը։ Կարող ես սեղմել «Հուշում»։</div>`;
+      }
+    }
+
+    function nextMissionLevel() {
+      if (currentMissionIdx < MISSIONS.length - 1) {
+        currentMissionIdx += 1;
+        renderMission();
+      } else {
+        document.getElementById('btn-next-level').classList.add('hidden');
+        const totalStars = missionStarsEarned.filter(x => x > 0).length;
+        document.getElementById('mission-complete-summary').textContent =
+          `Դու հաջողությամբ ավարտեցիր բոլոր ${totalStars}/${MISSIONS.length} առաքելությունները և հավաքեցիր ${globalScore} միավոր։ Հիմա կարող ես փորձել Դասարանական Բլիցը կամ Փորձարանը։`;
+        document.getElementById('mission-complete-card').classList.remove('hidden');
+      }
+    }
+
+    function restartMissions() {
+      currentMissionIdx = 0;
+      missionStarsEarned = new Array(MISSIONS.length).fill(0);
+      renderMission();
+    }
+
+    // ==================== SHARED SVG TRIANGLE RENDERER ====================
+    function drawTriangleSVG(svgId, opts) {
+      const svg = document.getElementById(svgId);
+      const { b, c, alpha, showCoords, hideA, hideAlpha, solved } = opts;
+
+      const rad = (alpha * Math.PI) / 180;
+      const cosA = Math.cos(rad);
+      const sinA = Math.sin(rad);
+      const aVal = Math.sqrt(Math.max(0.0001, b * b + c * c - 2 * b * c * cosA));
+
+      const rawA = { x: 0, y: 0 };
+      const rawB = { x: c, y: 0 };
+      const rawC = { x: b * cosA, y: b * sinA };
+
+      const minX = Math.min(rawA.x, rawB.x, rawC.x);
+      const maxX = Math.max(rawA.x, rawB.x, rawC.x);
+      const minY = 0;
+      const maxY = Math.max(rawC.y, 1);
+
+      const W = 460;
+      const H = svgId === 'lab-svg' ? 300 : 280;
+      const padLeft = 58;
+      const padRight = 58;
+      const padTop = 52;
+      const padBottom = 56;
+
+      const spanX = Math.max(maxX - minX, 1);
+      const spanY = Math.max(maxY - minY, 1);
+      const scale = Math.min((W - padLeft - padRight) / spanX, (H - padTop - padBottom) / spanY);
+
+      const drawnW = spanX * scale;
+      const offsetX = padLeft + (W - padLeft - padRight - drawnW) / 2 - minX * scale;
+      const baseY = H - padBottom;
+
+      const mapPt = (p) => ({
+        x: offsetX + p.x * scale,
+        y: baseY - p.y * scale
+      });
+
+      const A = mapPt(rawA);
+      const B = mapPt(rawB);
+      const C = mapPt(rawC);
+
+      let gridHTML = '';
+      for (let gx = 20; gx < W; gx += 25) {
+        gridHTML += `<line x1="${gx}" y1="10" x2="${gx}" y2="${H - 10}" stroke="var(--border)" stroke-opacity="0.35" stroke-width="1" />`;
+      }
+      for (let gy = 20; gy < H; gy += 25) {
+        gridHTML += `<line x1="10" y1="${gy}" x2="${W - 10}" y2="${gy}" stroke="var(--border)" stroke-opacity="0.35" stroke-width="1" />`;
+      }
+
+      let axesHTML = '';
+      if (showCoords) {
+        axesHTML = `
+          <line x1="20" y1="${A.y}" x2="${W - 18}" y2="${A.y}" stroke="var(--foreground)" stroke-width="1.5" stroke-opacity="0.7" />
+          <polygon points="${W - 14},${A.y} ${W - 22},${A.y - 4} ${W - 22},${A.y + 4}" fill="var(--foreground)" fill-opacity="0.7" />
+          <text x="${W - 22}" y="${A.y + 18}" fill="var(--foreground)" font-size="13" font-weight="700">x</text>
+
+          <line x1="${A.x}" y1="${H - 14}" x2="${A.x}" y2="16" stroke="var(--foreground)" stroke-width="1.5" stroke-opacity="0.7" />
+          <polygon points="${A.x},12 ${A.x - 4},20 ${A.x + 4},20" fill="var(--foreground)" fill-opacity="0.7" />
+          <text x="${A.x - 16}" y="22" fill="var(--foreground)" font-size="13" font-weight="700">y</text>
+
+          <line x1="${C.x}" y1="${C.y}" x2="${C.x}" y2="${A.y}" stroke="var(--muted-foreground)" stroke-dasharray="4 4" stroke-width="1.2" />
+        `;
+      }
+
+      const arcR = Math.min(34, Math.max(20, Math.min(b, c) * scale * 0.28));
+      const arcEndX = A.x + arcR * Math.cos(rad);
+      const arcEndY = A.y - arcR * Math.sin(rad);
+      let angleHTML = '';
+      if (Math.abs(alpha - 90) < 0.5) {
+        const sq = 14;
+        angleHTML = `<path d="M ${A.x + sq} ${A.y} L ${A.x + sq} ${A.y - sq} L ${A.x} ${A.y - sq}" fill="none" stroke="var(--chart-4)" stroke-width="2.2" />`;
+      } else {
+        angleHTML = `
+          <path d="M ${A.x} ${A.y} L ${A.x + arcR} ${A.y} A ${arcR} ${arcR} 0 0 0 ${arcEndX} ${arcEndY} Z"
+                fill="var(--chart-4)" fill-opacity="0.18" />
+          <path d="M ${A.x + arcR} ${A.y} A ${arcR} ${arcR} 0 0 0 ${arcEndX} ${arcEndY}"
+                fill="none" stroke="var(--chart-4)" stroke-width="2.2" />
+        `;
+      }
+
+      const midAngle = rad / 2;
+      const lblR = arcR + 18;
+      const alphaLblX = A.x + lblR * Math.cos(midAngle);
+      const alphaLblY = A.y - lblR * Math.sin(midAngle) + 4;
+      const alphaText = hideAlpha ? 'α = ?' : `${alpha}°`;
+
+      const midC = { x: (A.x + B.x) / 2, y: A.y + 22 };
+      const midB = { x: (A.x + C.x) / 2 - 18, y: (A.y + C.y) / 2 - 6 };
+      const midA = { x: (B.x + C.x) / 2 + 18, y: (B.y + C.y) / 2 - 8 };
+
+      const aDisplay = Number.isInteger(Number(aVal.toFixed(2)))
+        ? Math.round(aVal).toString()
+        : aVal.toFixed(2);
+      const aLabel = hideA ? 'a = ?' : `a = ${aDisplay}`;
+
+      const labelA = showCoords ? 'A(0; 0)' : 'A';
+      const labelB = showCoords ? `B(${c}; 0)` : 'B';
+      const cXStr = (b * cosA).toFixed(1);
+      const cYStr = (b * sinA).toFixed(1);
+      const labelC = showCoords ? `C(${cXStr}; ${cYStr})` : 'C';
+
+      const sideAStroke = solved ? 'var(--success)' : 'var(--primary)';
+      const sideADash = hideA ? 'stroke-dasharray="7 5"' : '';
+
+      svg.innerHTML = `
+        ${gridHTML}
+        ${axesHTML}
+        <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}"
+                 fill="var(--primary)" fill-opacity="0.07" />
+        ${angleHTML}
+        <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="var(--chart-2)" stroke-width="3.2" stroke-linecap="round" />
+        <line x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}" stroke="var(--chart-1)" stroke-width="3.2" stroke-linecap="round" />
+        <line x1="${B.x}" y1="${B.y}" x2="${C.x}" y2="${C.y}" stroke="${sideAStroke}" stroke-width="${solved ? 4.2 : 3.4}" ${sideADash} stroke-linecap="round" />
+
+        <circle cx="${A.x}" cy="${A.y}" r="5" fill="var(--foreground)" />
+        <circle cx="${B.x}" cy="${B.y}" r="5" fill="var(--foreground)" />
+        <circle cx="${C.x}" cy="${C.y}" r="5" fill="var(--foreground)" />
+
+        <text x="${A.x - 10}" y="${A.y + 20}" text-anchor="end" fill="var(--foreground)" font-size="13" font-weight="700">${labelA}</text>
+        <text x="${B.x + 8}" y="${B.y + 20}" text-anchor="start" fill="var(--foreground)" font-size="13" font-weight="700">${labelB}</text>
+        <text x="${C.x}" y="${C.y - 12}" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">${labelC}</text>
+
+        <text x="${midC.x}" y="${midC.y}" text-anchor="middle" fill="var(--chart-2)" font-size="13" font-weight="700">c = ${c}</text>
+        <text x="${midB.x}" y="${midB.y}" text-anchor="end" fill="var(--chart-1)" font-size="13" font-weight="700">b = ${b}</text>
+        <text x="${midA.x}" y="${midA.y}" text-anchor="start" fill="${sideAStroke}" font-size="14" font-weight="800">${aLabel}</text>
+
+        <text x="${alphaLblX}" y="${alphaLblY}" text-anchor="middle" fill="var(--chart-4)" font-size="13" font-weight="700">${alphaText}</text>
+      `;
+    }
+
+    // ==================== INTERACTIVE LAB ====================
+    function setLabAngle(deg) {
+      document.getElementById('slider-alpha').value = deg;
+      renderLab();
+    }
+
+    function renderLab() {
+      const b = Number(document.getElementById('slider-b').value);
+      const c = Number(document.getElementById('slider-c').value);
+      const alpha = Number(document.getElementById('slider-alpha').value);
+      const showCoords = document.getElementById('lab-coord-toggle').checked;
+
+      document.getElementById('val-b').textContent = b;
+      document.getElementById('val-c').textContent = c;
+      document.getElementById('val-alpha').textContent = `${alpha}°`;
+
+      const rad = (alpha * Math.PI) / 180;
+      const cosA = Math.cos(rad);
+      const sinA = Math.sin(rad);
+      const cosRounded = Math.abs(cosA) < 1e-10 ? 0 : Number(cosA.toFixed(3));
+      const b2 = b * b;
+      const c2 = c * c;
+      const term = 2 * b * c * cosA;
+      const a2 = Math.max(0, b2 + c2 - term);
+      const a = Math.sqrt(a2);
+
+      document.getElementById('lab-eq-sub').innerHTML =
+        `a² = <span style="color:var(--chart-1)">${b}²</span> + <span style="color:var(--chart-2)">${c}²</span> − 2·${b}·${c}·(${cosRounded})`;
+
+      const termAbs = Math.abs(term).toFixed(2);
+      const signStr = term >= 0 ? `− ${termAbs}` : `+ ${termAbs}`;
+      document.getElementById('lab-eq-mid').innerHTML =
+        `a² = ${b2} + ${c2} ${signStr} = <strong>${a2.toFixed(2)}</strong>`;
+
+      const aText = Math.abs(a - Math.round(a)) < 0.005 ? `${Math.round(a)}` : `≈ ${a.toFixed(2)}`;
+      document.getElementById('lab-result-a').textContent = aText;
+
+      const insightEl = document.getElementById('lab-insight');
+      if (alpha === 90) {
+        insightEl.style.borderColor = 'var(--success)';
+        insightEl.innerHTML = `<span class="text-base">🎯</span><div><strong>Պյութագորասի թեորեմը գործեց։</strong> Երբ α = 90°, cos 90° = 0, ուստի 2bc·cos α անդամը զրոյանում է և մնում է <code>a² = b² + c²</code>։</div>`;
+      } else if (alpha < 90) {
+        insightEl.style.borderColor = 'var(--border)';
+        insightEl.innerHTML = `<span class="text-base">🔹</span><div><strong>Սուր անկյուն (α &lt; 90°).</strong> cos α &gt; 0, ուստի հանում ենք դրական թիվ, և <code>a² &lt; b² + c²</code> (կողմը կարճանում է)։</div>`;
+      } else {
+        insightEl.style.borderColor = 'var(--warning)';
+        insightEl.innerHTML = `<span class="text-base">🔸</span><div><strong>Բութ անկյուն (α &gt; 90°).</strong> cos α &lt; 0, ուստի բացասական թիվը հանելիս գումարվում է, և <code>a² &gt; b² + c²</code> (կողմը երկարում է)։</div>`;
+      }
+
+      const coordBox = document.getElementById('lab-coord-box');
+      coordBox.classList.toggle('hidden', !showCoords);
+      if (showCoords) {
+        const cx = (b * cosA).toFixed(2);
+        const cy = (b * sinA).toFixed(2);
+        document.getElementById('lab-coord-text').innerHTML = `
+          A(0; 0), B(${c}; 0), C(${b}·cos ${alpha}°; ${b}·sin ${alpha}°) = C(${cx}; ${cy})<br/>
+          BC² = (${cx} − ${c})² + (${cy} − 0)² = ${a2.toFixed(2)} = b² + c² − 2bc·cos α
+        `;
+      }
+
+      drawTriangleSVG('lab-svg', {
+        b, c, alpha,
+        showCoords,
+        hideA: false,
+        hideAlpha: false,
+        solved: alpha === 90
+      });
+    }
+
+    // ==================== CLASSROOM BLITZ ====================
+    const BLITZ_POOL = [
+      { cat: 'Հատուկ անկյուն', q: 'Որքա՞ն է cos 90°-ը։', a: '0', opts: ['0', '1', '0.5', '−1'] },
+      { cat: 'Հատուկ անկյուն', q: 'Որքա՞ն է cos 60°-ը։', a: '0.5', opts: ['0.5', '−0.5', '0', '1'] },
+      { cat: 'Հատուկ անկյուն', q: 'Որքա՞ն է cos 120°-ը։', a: '−0.5', opts: ['−0.5', '0.5', '−1', '0'] },
+      { cat: 'Տեսություն', q: 'Երբ α = 90°, կոսինուսների թեորեմը վերածվում է...', a: 'Պյութագորասի թեորեմի', opts: ['Պյութագորասի թեորեմի', 'Թալեսի թեորեմի', 'Սինուսների թեորեմի', 'Զրոյի'] },
+      { cat: 'Տեսություն', q: 'Ինչպե՞ս են նաև անվանում կոսինուսների թեորեմը։', a: 'Պյութագորասի ընդհանրացված թեորեմ', opts: ['Պյութագորասի ընդհանրացված թեորեմ', 'Անկյունների գումարի թեորեմ', 'Եռանկյան մակերեսի բանաձև', 'Հավասարասրուն թեորեմ'] },
+      { cat: 'Կոորդինատային ապացույց', q: 'Նկար 70-ում որո՞նք են C գագաթի կոորդինատները։', a: '(b·cos α; b·sin α)', opts: ['(b·cos α; b·sin α)', '(c·cos α; c·sin α)', '(b; c)', '(0; b)'] },
+      { cat: 'Կոորդինատային ապացույց', q: 'Ապացույցում ի՞նչ արժեք ունի sin²α + cos²α արտահայտությունը։', a: '1', opts: ['1', '0', '2', '−1'] },
+      { cat: 'Արագ հաշվարկ', q: 'Եթե b = 3, c = 4, α = 90°, ապա a = ...', a: '5', opts: ['5', '6', '7', '25'] },
+      { cat: 'Արագ հաշվարկ', q: 'Եթե b = 5, c = 8, α = 60°, ապա a = ...', a: '7', opts: ['7', '9', '6', '13'] },
+      { cat: 'Արագ հաշվարկ', q: 'Եթե b = 3, c = 5, α = 120°, ապա a = ...', a: '7', opts: ['7', '4', '6', '8'] },
+      { cat: 'Արագ հաշվարկ', q: 'Եթե b = 4, c = 4, α = 60°, ապա a = ...', a: '4', opts: ['4', '8', '2', '16'] },
+      { cat: 'Տրամաբանություն', q: 'Եթե a² > b² + c², ապա a կողմի դիմացի α անկյունը...', a: 'Բութ է (> 90°)', opts: ['Բութ է (> 90°)', 'Սուր է (< 90°)', 'Ուղիղ է (= 90°)', 'Անհնար է որոշել'] },
+      { cat: 'Տրամաբանություն', q: 'Եթե a² < b² + c², ապա α անկյունը...', a: 'Սուր է (< 90°)', opts: ['Սուր է (< 90°)', 'Բութ է (> 90°)', 'Ուղիղ է (= 90°)', '180° է'] },
+      { cat: 'Բանաձև', q: 'Ընտրիր կոսինուսների թեորեմի ճիշտ գրառումը։', a: 'a² = b² + c² − 2bc·cos α', opts: ['a² = b² + c² − 2bc·cos α', 'a² = b² + c² + 2bc·cos α', 'a² = b² − c² − 2bc·cos α', 'a = b + c − 2bc·cos α'] }
+    ];
+
+    let blitzMode = 'solo';
+    let blitzTimeLeft = 60;
+    let blitzInterval = null;
+    let blitzScores = { solo: 0, A: 0, B: 0 };
+    let blitzTurn = 'A';
+    let blitzQueue = [];
+    let currentBlitzQ = null;
+
+    function startBlitz(mode) {
+      blitzMode = mode;
+      blitzTimeLeft = 60;
+      blitzScores = { solo: 0, A: 0, B: 0 };
+      blitzTurn = 'A';
+      blitzQueue = shuffleArray(BLITZ_POOL);
+
+      document.getElementById('blitz-setup').classList.add('hidden');
+      document.getElementById('blitz-result').classList.add('hidden');
+      document.getElementById('blitz-play').classList.remove('hidden');
+
+      updateBlitzHUD();
+      nextBlitzQuestion();
+
+      if (blitzInterval) clearInterval(blitzInterval);
+      blitzInterval = setInterval(() => {
+        blitzTimeLeft -= 1;
+        document.getElementById('blitz-timer').textContent = blitzTimeLeft;
+        if (blitzTimeLeft <= 0) {
+          finishBlitz();
+        }
+      }, 1000);
+    }
+
+    function updateBlitzHUD() {
+      document.getElementById('blitz-timer').textContent = blitzTimeLeft;
+      const sb = document.getElementById('blitz-scoreboard');
+      const turnBadge = document.getElementById('blitz-turn-badge');
+
+      if (blitzMode === 'solo') {
+        turnBadge.classList.add('hidden');
+        sb.innerHTML = `<span class="text-[var(--primary)]">Միավոր. ${blitzScores.solo}</span>`;
+      } else {
+        turnBadge.classList.remove('hidden');
+        const isA = blitzTurn === 'A';
+        turnBadge.textContent = isA ? '🔵 Թիմ A-ի հերթն է' : '🟣 Թիմ B-ի հերթն է';
+        turnBadge.style.backgroundColor = isA
+          ? 'color-mix(in srgb, var(--chart-1) 18%, transparent)'
+          : 'color-mix(in srgb, var(--chart-2) 18%, transparent)';
+        sb.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)]">Թիմ A: <strong style="color:var(--chart-1)">${blitzScores.A}</strong></span>
+          <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)]">Թիմ B: <strong style="color:var(--chart-2)">${blitzScores.B}</strong></span>
+        `;
+      }
+    }
+
+    function nextBlitzQuestion() {
+      if (blitzQueue.length === 0) blitzQueue = shuffleArray(BLITZ_POOL);
+      currentBlitzQ = blitzQueue.pop();
+
+      document.getElementById('blitz-q-category').textContent = currentBlitzQ.cat;
+      document.getElementById('blitz-q-text').textContent = currentBlitzQ.q;
+      document.getElementById('blitz-feedback').textContent = '';
+
+      const opts = shuffleArray(currentBlitzQ.opts);
+      document.getElementById('blitz-options').innerHTML = opts.map(o => `
+        <button onclick="answerBlitz('${o.replace(/'/g, "\\'")}')"
+          class="py-3.5 px-4 rounded-xl border-2 border-[var(--border)] bg-[var(--content)] text-sm sm:text-base font-bold hover:border-[var(--primary)] transition cursor-pointer">
+          ${o}
+        </button>
+      `).join('');
+    }
+
+    function answerBlitz(choice) {
+      const fb = document.getElementById('blitz-feedback');
+      const correct = choice === currentBlitzQ.a;
+
+      if (correct) {
+        if (blitzMode === 'solo') blitzScores.solo += 10;
+        else blitzScores[blitzTurn] += 10;
+        updateGlobalHUD(10, true);
+        fb.style.color = 'var(--success)';
+        fb.textContent = '✅ Ճիշտ է (+10)';
+      } else {
+        updateGlobalHUD(0, false);
+        fb.style.color = 'var(--error)';
+        fb.textContent = `❌ Սխալ է — ճիշտ պատասխանը՝ ${currentBlitzQ.a}`;
+      }
+
+      if (blitzMode === 'teams') {
+        blitzTurn = blitzTurn === 'A' ? 'B' : 'A';
+      }
+      updateBlitzHUD();
+      setTimeout(() => {
+        if (blitzTimeLeft > 0) nextBlitzQuestion();
+      }, 550);
+    }
+
+    function stopBlitz() {
+      if (blitzInterval) {
+        clearInterval(blitzInterval);
+        blitzInterval = null;
+      }
+      resetBlitzToSetup();
+    }
+
+    function finishBlitz() {
+      if (blitzInterval) {
+        clearInterval(blitzInterval);
+        blitzInterval = null;
+      }
+      document.getElementById('blitz-play').classList.add('hidden');
+      document.getElementById('blitz-result').classList.remove('hidden');
+
+      const title = document.getElementById('blitz-result-title');
+      const sub = document.getElementById('blitz-result-sub');
+
+      if (blitzMode === 'solo') {
+        title.textContent = `Ժամանակը սպառվեց։ Դու հավաքեցիր ${blitzScores.solo} միավոր։`;
+        sub.textContent = blitzScores.solo >= 80
+          ? 'Ֆանտաստիկ արագություն։ Դու կոսինուսների թեորեմի չեմպիոնն ես։'
+          : 'Շատ լավ փորձ էր։ Փորձիր նորից՝ ռեկորդդ գերազանցելու համար։';
+      } else {
+        if (blitzScores.A > blitzScores.B) {
+          title.textContent = `🏆 Հաղթեց Թիմ A-ն (${blitzScores.A} : ${blitzScores.B})։`;
+        } else if (blitzScores.B > blitzScores.A) {
+          title.textContent = `🏆 Հաղթեց Թիմ B-ն (${blitzScores.B} : ${blitzScores.A})։`;
+        } else {
+          title.textContent = `🤝 Ոչ-ոքի (${blitzScores.A} : ${blitzScores.B})։`;
+        }
+        sub.textContent = 'Երկու թիմերն էլ հիանալի աշխատեցին։ Կարող եք խաղալ ռևանշ։';
+      }
+    }
+
+    function resetBlitzToSetup() {
+      document.getElementById('blitz-play').classList.add('hidden');
+      document.getElementById('blitz-result').classList.add('hidden');
+      document.getElementById('blitz-setup').classList.remove('hidden');
+    }
+
+    // ==================== INIT ====================
+    renderMission();
+    renderLab();
+  </script>
+</body>
+</html>
