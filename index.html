@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Եռանկյունների Լաբորատորիա և Խաղ · 7-րդ դասարան</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32">
+            <polygon points="18,4 33,31 3,31" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+            <line x1="18" y1="4" x2="18" y2="31" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,2"/>
+            <circle cx="18" cy="4" r="2.6" fill="#6366f1"/>
+            <circle cx="33" cy="31" r="2.6" fill="#6366f1"/>
+            <circle cx="3" cy="31" r="2.6" fill="#6366f1"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Եռանկյունների Լաբորատորիա</h1>
+          <p class="subtitle">7-րդ դասարանի երկրաչափություն · Ինտերակտիվ ամրապնդում</p>
+        </div>
+      </div>
+
+      <div class="topbar-stats">
+        <div class="stat-pill" title="Վաստակած միավորներ">
+          <span class="stat-icon">⭐</span>
+          <span id="xp-count">0</span>
+          <span class="stat-label">միավոր</span>
+        </div>
+        <div class="stat-pill streak" title="Անընդմեջ ճիշտ պատասխաններ">
+          <span class="stat-icon">🔥</span>
+          <span id="streak-count">0</span>
+          <span class="stat-label">շարք</span>
+        </div>
+        <label class="teacher-toggle" title="Ցույց տալ մեթոդական հարցեր և ուսուցչի հուշումներ">
+          <input type="checkbox" id="teacher-mode-toggle" />
+          <span class="toggle-track"></span>
+          <span class="toggle-text">Ուսուցչի ռեժիմ</span>
+        </label>
+      </div>
+    </header>
+
+    <!-- Primary Navigation -->
+    <nav class="main-nav" role="tablist" aria-label="Հիմնական բաժիններ">
+      <button class="nav-btn active" data-tab="lab" role="tab" aria-selected="true">
+        <span class="nav-ico">🔬</span> Լաբորատորիա
+      </button>
+      <button class="nav-btn" data-tab="quest" role="tab" aria-selected="false">
+        <span class="nav-ico">🎮</span> Խաղ և Խնդիրներ
+      </button>
+      <button class="nav-btn" data-tab="construct" role="tab" aria-selected="false">
+        <span class="nav-ico">📐</span> Կառուցի՛ր ճիշտը
+      </button>
+      <button class="nav-btn" data-tab="traps" role="tab" aria-selected="false">
+        <span class="nav-ico">🕵️</span> Գտի՛ր սխալը
+      </button>
+      <button class="nav-btn" data-tab="summary" role="tab" aria-selected="false">
+        <span class="nav-ico">📚</span> Ամփոփագիր
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- ==================== TAB 1: LAB ==================== -->
+      <section id="tab-lab" class="tab-panel active">
+        <div class="subtabs" id="lab-subtabs">
+          <button class="subtab-btn active" data-lab="lines">1. Միջնագիծ, Կիսորդ, Բարձրություն</button>
+          <button class="subtab-btn" data-lab="exterior">2. Արտաքին անկյուն</button>
+          <button class="subtab-btn" data-lab="congruence">3. Հավասարության հայտանիշներ</button>
+          <button class="subtab-btn" data-lab="perpendicular">4. Ուղղին ուղղահայաց</button>
+          <button class="subtab-btn" data-lab="isosceles">5. Հավասարասրուն և Հակադարձ</button>
+        </div>
+
+        <div class="lab-grid">
+          <div class="canvas-card">
+            <div class="canvas-toolbar" id="lab-toolbar"></div>
+            <div class="canvas-wrap">
+              <canvas id="lab-canvas" width="760" height="480"></canvas>
+              <div class="canvas-badge" id="lab-live-badge"></div>
+            </div>
+            <div class="canvas-hint" id="lab-drag-hint">💡 Քաշի՛ր գունավոր կետերը մկնիկով կամ մատով՝ տեսնելու համար, թե ինչպես են փոխվում գծերն ու անկյունները։</div>
+          </div>
+
+          <aside class="lab-sidebar">
+            <div class="panel-card" id="lab-controls-panel"></div>
+            <div class="panel-card measurements-card" id="lab-measurements-panel"></div>
+            <div class="panel-card teacher-card hidden" id="lab-teacher-panel"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: QUEST & PROBLEMS ==================== -->
+      <section id="tab-quest" class="tab-panel">
+        <div class="quest-header">
+          <div class="topic-filters" id="quest-topic-filters"></div>
+          <div class="quest-progress-wrap">
+            <span id="quest-progress-text">Ավարտված է՝ 0 / 0</span>
+            <div class="progress-bar"><div class="progress-fill" id="quest-progress-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="quest-stage" id="quest-stage">
+          <!-- Rendered by games.js -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: CONSTRUCTION CHALLENGES ==================== -->
+      <section id="tab-construct" class="tab-panel">
+        <div class="construct-header">
+          <div>
+            <h2>📐 Գործնական առաջադրանքներ. Կառուցի՛ր ճիշտը</h2>
+            <p>Տեղաշարժի՛ր կետերն այնպես, որ բավարարվեն բոլոր պայմանները։</p>
+          </div>
+          <div class="construct-selector" id="construct-selector"></div>
+        </div>
+
+        <div class="lab-grid">
+          <div class="canvas-card">
+            <div class="canvas-wrap">
+              <canvas id="construct-canvas" width="760" height="460"></canvas>
+              <div class="canvas-badge" id="construct-status-badge"></div>
+            </div>
+          </div>
+          <aside class="lab-sidebar">
+            <div class="panel-card" id="construct-mission-panel"></div>
+            <div class="panel-card" id="construct-checks-panel"></div>
+            <div class="panel-card teacher-card hidden" id="construct-teacher-panel"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: LOGIC TRAPS ("Find the Error") ==================== -->
+      <section id="tab-traps" class="tab-panel">
+        <div class="traps-intro">
+          <h2>🕵️ «Գտի՛ր սխալը» — Տրամաբանական թակարդներ</h2>
+          <p>Ռոբոտ Գեո-ն փորձել է լուծել երկրաչափության խնդիրներ, բայց երբեմն խաբվում է։ Պարզի՛ր՝ նա ճի՞շտ է, թե՞ սխալ, և ինչու։</p>
+        </div>
+        <div class="traps-container" id="traps-container"></div>
+      </section>
+
+      <!-- ==================== TAB 5: SUMMARY CHEAT SHEET ==================== -->
+      <section id="tab-summary" class="tab-panel">
+        <div class="summary-header">
+          <div>
+            <h2>📚 7-րդ դասարանի թեմաների ամփոփագիր</h2>
+            <p>Բոլոր հիմնական սահմանումներն ու թեորեմները մեկ տեղում՝ տեսողական գծագրերով։</p>
+          </div>
+          <button class="btn btn-outline" onclick="window.print()">🖨️ Տպել ամփոփագիրը</button>
+        </div>
+        <div class="summary-grid" id="summary-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="labs.js"></script>
+  <script src="games.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
