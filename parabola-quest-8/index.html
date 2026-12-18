@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Պարաբոլի Արկածը — 8-րդ դասարան · Դաս 2.8</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-icon">x²</div>
+        <div>
+          <div class="brand-title">Պարաբոլի Արկածը</div>
+          <div class="brand-sub">Հանրահաշիվ 8 · Դաս 2.8 (էջ 63–67)</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Հիմնական նավիգացիա">
+        <button class="nav-btn active" data-view="home">Գլխավոր</button>
+        <button class="nav-btn" data-view="lab">Լաբորատորիա</button>
+        <button class="nav-btn easy" data-level="easy">Հեշտ</button>
+        <button class="nav-btn medium" data-level="medium">Միջին</button>
+        <button class="nav-btn hard" data-level="hard">Բարդ</button>
+      </nav>
+
+      <div class="stats-bar">
+        <span class="stat-chip xp" title="Միավորներ">⚡ <span id="statXp">0</span> XP</span>
+        <span class="stat-chip streak" title="Ճիշտ պատասխանների շարք">🔥 <span id="statStreak">0</span></span>
+        <span class="stat-chip stars" title="Հավաքված աստղեր">⭐ <span id="statStars">0</span>/9</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div>
+          <span class="hero-badge">Դաս 2.8 · Քառակուսային եռանդամի գրաֆիկը, պարաբոլ</span>
+          <h1>Հասկացիր պարաբոլը խաղալով և փորձարկելով</h1>
+          <p>
+            Ուսումնասիրիր <span class="math-inline">y = ax² + bx + c</span> ֆունկցիան կենդանի լաբորատորիայում,
+            տես՝ ինչպես են <span class="math-inline">a, b, c</span> գործակիցներն ու <span class="math-inline">D</span> տարբերիչը փոխում գրաֆիկը,
+            և ընտրիր քո նախընտրած մակարդակը՝ <strong>Հեշտից դեպի Բարդ</strong>։
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="btnOpenLab">🔬 Բացել Լաբորատորիան</button>
+            <button class="btn btn-easy" data-start-level="easy">🚀 Սկսել Հեշտից</button>
+            <button class="btn btn-secondary" id="btnResetAll">↺ Զրոյացնել առաջընթացը</button>
+          </div>
+        </div>
+        <div class="hero-preview">
+          <canvas id="heroCanvas" width="420" height="220"></canvas>
+          <div class="hero-preview-caption" id="heroCaption">y = x² − 2x − 3 · Գագաթ՝ (1, −4) · Արմատներ՝ −1 և 3</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Ընտրիր մակարդակը</h2>
+        <p>Բոլոր մակարդակները բաց են․ կարող ես անցնել հերթով կամ ընտրել քեզ հարմարը</p>
+      </div>
+
+      <div class="levels-grid">
+        <!-- EASY -->
+        <article class="level-card easy">
+          <div class="level-top">
+            <span class="level-pill">Մակարդակ 1 · Հեշտ</span>
+            <span class="level-stars" id="stars-easy">☆☆☆</span>
+          </div>
+          <h3>Պարաբոլի հիմունքներ</h3>
+          <p class="level-desc">Ճանաչիր ճյուղերի ուղղությունը, գագաթը, ազատ անդամը և a, D նշանները։</p>
+          <ul class="level-topics">
+            <li>Ճյուղերի ուղղությունը բանաձևից (վարժ. 140)</li>
+            <li>Կետերի նշում հենց գրաֆիկի վրա (վարժ. 145)</li>
+            <li>a և D նշանների որոշում գրաֆիկից (վարժ. 144)</li>
+            <li>Պարաբոլի սեղմվածություն և լայնություն</li>
+          </ul>
+          <div class="level-progress">
+            <div class="progress-track"><div class="progress-fill" id="prog-bar-easy" style="width:0%"></div></div>
+            <div class="progress-meta"><span id="prog-text-easy">0 / 10 լուծված</span><span id="best-easy">Լավագույն՝ —</span></div>
+          </div>
+          <button class="btn btn-easy" data-start-level="easy">Խաղալ Հեշտ մակարդակը →</button>
+        </article>
+
+        <!-- MEDIUM -->
+        <article class="level-card medium">
+          <div class="level-top">
+            <span class="level-pill">Մակարդակ 2 · Միջին</span>
+            <span class="level-stars" id="stars-medium">☆☆☆</span>
+          </div>
+          <h3>Հաշվարկ և կառուցում</h3>
+          <p class="level-desc">Հաշվիր գագաթը, առանցքների հատման կետերը, համաչափությունը և կառուցիր պարաբոլներ։</p>
+          <ul class="level-topics">
+            <li>Գագաթի կոորդինատներ x₀ = −b/(2a) (վարժ. 141)</li>
+            <li>Ox և Oy առանցքների հատման կետեր (վարժ. 142, 143)</li>
+            <li>Արմատների և գագաթի համաչափություն (վարժ. 146)</li>
+            <li>Ինտերակտիվ պարաբոլի կառուցում սահիչներով</li>
+          </ul>
+          <div class="level-progress">
+            <div class="progress-track"><div class="progress-fill" id="prog-bar-medium" style="width:0%"></div></div>
+            <div class="progress-meta"><span id="prog-text-medium">0 / 10 լուծված</span><span id="best-medium">Լավագույն՝ —</span></div>
+          </div>
+          <button class="btn btn-medium" data-start-level="medium">Խաղալ Միջին մակարդակը →</button>
+        </article>
+
+        <!-- HARD -->
+        <article class="level-card hard">
+          <div class="level-top">
+            <span class="level-pill">Մակարդակ 3 · Բարդ</span>
+            <span class="level-stars" id="stars-hard">☆☆☆</span>
+          </div>
+          <h3>Վարպետ և կիրառություն</h3>
+          <p class="level-desc">Որոշիր a, b, c նշանները, համապատասխանեցրու բանաձևերը և լուծիր դասագրքի խնդիրները։</p>
+          <ul class="level-topics">
+            <li>a, b, c գործակիցների նշանները (վարժ. 147)</li>
+            <li>Բանաձև–գրաֆիկ համապատասխանեցում (վարժ. 148)</li>
+            <li>Բանաձևի վերականգնում գրաֆիկից</li>
+            <li>Կիրառական խնդիրներ՝ ֆուտբոլ և համերգ (վարժ. 149–150)</li>
+          </ul>
+          <div class="level-progress">
+            <div class="progress-track"><div class="progress-fill" id="prog-bar-hard" style="width:0%"></div></div>
+            <div class="progress-meta"><span id="prog-text-hard">0 / 10 լուծված</span><span id="best-hard">Լավագույն՝ —</span></div>
+          </div>
+          <button class="btn btn-hard" data-start-level="hard">Խաղալ Բարդ մակարդակը →</button>
+        </article>
+      </div>
+
+      <div class="section-head">
+        <h2>Հիմնական կանոններ (էջ 64)</h2>
+        <p>Արագ հիշեցում խաղից առաջ կամ խաղի ընթացքում</p>
+      </div>
+      <div class="theory-grid">
+        <div class="theory-card">
+          <h4>1. Գագաթի կոորդինատներ</h4>
+          <p>Գագաթը գտնվում է <span class="math-inline">x₀ = −b / (2a)</span> և <span class="math-inline">y₀ = −D / (4a)</span> (կամ <span class="math-inline">y(x₀)</span>) կետում։</p>
+        </div>
+        <div class="theory-card">
+          <h4>2. Ճյուղերի ուղղություն և լայնություն</h4>
+          <p>Եթե <span class="math-inline">a &gt; 0</span>՝ ճյուղերը վերև են, եթե <span class="math-inline">a &lt; 0</span>՝ ներքև։ Որքան մեծ է <span class="math-inline">|a|</span>-ն, այնքան նեղ է պարաբոլը։</p>
+        </div>
+        <div class="theory-card">
+          <h4>3. Oy առանցքի հատում</h4>
+          <p>Պարաբոլը միշտ հատում է <span class="math-inline">Oy</span> առանցքը <span class="math-inline">(0, c)</span> կետում։</p>
+        </div>
+        <div class="theory-card">
+          <h4>4. Տարբերիչ D = b² − 4ac</h4>
+          <p><span class="math-inline">D &gt; 0</span>՝ 2 արմատ (2 հատում Ox-ի հետ), <span class="math-inline">D = 0</span>՝ շոշափում է գագաթով, <span class="math-inline">D &lt; 0</span>՝ չի հատում Ox-ը։</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAB VIEW -->
+    <section id="view-lab" class="view">
+      <div class="section-head">
+        <h2>🔬 Ինտերակտիվ Պարաբոլի Լաբորատորիա</h2>
+        <p>Փոխիր a, b, c սահիչները կամ <strong>քաշիր գագաթը հենց գրաֆիկի վրա</strong>՝ տեսնելու ամեն փոփոխությունը</p>
+      </div>
+
+      <div class="lab-layout">
+        <div class="panel">
+          <div class="canvas-wrap">
+            <canvas id="labCanvas" width="640" height="440"></canvas>
+            <div class="canvas-hud" id="labHud">Քաշիր գագաթը (դեղին կետը) կամ օգտագործիր սահիչները</div>
+            <div class="canvas-coords" id="labCoords">x: 0, y: 0</div>
+          </div>
+
+          <div class="action-row" style="margin-top:0.85rem;">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" id="btnLabReset">↺ Սկզբնական (y = x²)</button>
+              <button class="btn btn-primary btn-sm" id="btnLabTarget">🎯 Թիրախի գրավում</button>
+            </div>
+            <span style="font-size:0.8rem; color:var(--muted);">🟡 Գագաթ · 🟣 (0, c) · 🟢 Արմատներ</span>
+          </div>
+
+          <div class="target-banner" id="labTargetBanner"></div>
+        </div>
+
+        <div class="panel">
+          <div class="lab-formula-banner" id="labFormula">y = x²</div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="sliderA"><strong>a</strong> (ուղղություն և սեղմվածություն)</label>
+              <span class="slider-val" id="valA">1</span>
+            </div>
+            <input type="range" id="sliderA" min="-3" max="3" step="0.25" value="1" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="sliderB"><strong>b</strong> (հորիզոնական տեղաշարժ)</label>
+              <span class="slider-val" id="valB">0</span>
+            </div>
+            <input type="range" id="sliderB" min="-8" max="8" step="0.5" value="0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="sliderC"><strong>c</strong> (Oy հատման կետ)</label>
+              <span class="slider-val" id="valC">0</span>
+            </div>
+            <input type="range" id="sliderC" min="-8" max="8" step="0.5" value="0" />
+          </div>
+
+          <div class="lab-metrics">
+            <div class="metric-box">
+              <div class="metric-label">Գագաթ (x₀, y₀)</div>
+              <div class="metric-val" id="mVertex">(0, 0)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Տարբերիչ D = b² − 4ac</div>
+              <div class="metric-val" id="mDisc">0 (D = 0)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Ox հատում (արմատներ)</div>
+              <div class="metric-val" id="mRoots">x = 0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Oy հատում և ճյուղեր</div>
+              <div class="metric-val" id="mDir">(0, 0) · ↑ վերև</div>
+            </div>
+          </div>
+
+          <div class="presets-title">6 դասական դեպքերը (էջ 64)</div>
+          <div class="presets-grid">
+            <button class="preset-btn" data-preset="1,-4,3">a &gt; 0, D &gt; 0</button>
+            <button class="preset-btn" data-preset="1,-4,4">a &gt; 0, D = 0</button>
+            <button class="preset-btn" data-preset="1,-4,6">a &gt; 0, D &lt; 0</button>
+            <button class="preset-btn" data-preset="-1,4,-3">a &lt; 0, D &gt; 0</button>
+            <button class="preset-btn" data-preset="-1,4,-4">a &lt; 0, D = 0</button>
+            <button class="preset-btn" data-preset="-1,4,-6">a &lt; 0, D &lt; 0</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME VIEW -->
+    <section id="view-game" class="view">
+      <div class="game-header">
+        <div class="game-meta">
+          <button class="btn btn-secondary btn-sm" id="btnBackHome">← Գլխավոր</button>
+          <span class="q-badge" id="gameExerciseBadge">Վարժ. 140</span>
+          <span style="font-weight:700;" id="gameProgressText">Հարց 1 / 10</span>
+        </div>
+
+        <div class="level-switcher" aria-label="Մակարդակի արագ ընտրություն">
+          <button class="level-switch-btn easy" data-switch-level="easy">Հեշտ</button>
+          <button class="level-switch-btn medium" data-switch-level="medium">Միջին</button>
+          <button class="level-switch-btn hard" data-switch-level="hard">Բարդ</button>
+        </div>
+      </div>
+
+      <div class="progress-track" style="margin-bottom:1.15rem;">
+        <div class="progress-fill" id="gameProgressBar" style="width:10%"></div>
+      </div>
+
+      <div id="gamePlayArea">
+        <div class="game-grid" id="gameGrid">
+          <div class="panel" id="gameCanvasPanel">
+            <div class="canvas-wrap">
+              <canvas id="gameCanvas" width="560" height="420"></canvas>
+              <div class="canvas-hud" id="gameCanvasHud">Պարաբոլի գրաֆիկ</div>
+              <div class="canvas-coords" id="gameCoords">x: 0, y: 0</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="question-title" id="qTitle"></div>
+            <div class="question-formula" id="qFormula" style="display:none;"></div>
+            <div class="question-sub" id="qSub"></div>
+
+            <div id="qInteractive"></div>
+
+            <div class="action-row">
+              <button class="btn btn-secondary btn-sm" id="btnHint">💡 Հուշում</button>
+              <div style="display:flex; gap:0.5rem;">
+                <button class="btn btn-primary" id="btnCheck" style="display:none;">Ստուգել</button>
+                <button class="btn btn-primary" id="btnNext" style="display:none;">Հաջորդը →</button>
+              </div>
+            </div>
+
+            <div class="hint-box" id="hintBox"></div>
+            <div class="feedback-box" id="feedbackBox">
+              <div class="feedback-title" id="feedbackTitle"></div>
+              <div id="feedbackBody"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="gameSummaryArea" style="display:none;"></div>
+    </section>
+  </main>
+
+  <script src="graph.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
