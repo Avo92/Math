@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Պյութագորասի Ակադեմիա — 8-րդ դասարան (Խնդիրներ 213–263)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand" id="goHomeBtn" role="button" tabindex="0" title="Վերադառնալ գլխավոր էջ">
+      <span class="brand-logo">📐</span>
+      <div>
+        <h1>Պյութագորասի Ակադեմիա</h1>
+        <p class="brand-sub">8-րդ դասարան · Գլուխ II · Բոլոր 52 խնդիրները (213–263)</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="search-jump">
+        <input id="jumpInput" type="text" placeholder="Խնդրի № (213–263)" aria-label="Որոնել խնդրի համարով" />
+        <button id="jumpBtn" class="btn-icon" title="Անցնել խնդրին">🔍</button>
+      </div>
+
+      <div class="stats-pill" title="Քո միավորները (XP)">
+        <span>⭐</span> <strong id="xpVal">0</strong> XP
+      </div>
+      <div class="stats-pill streak-pill" title="Անընդմեջ ճիշտ պատասխաններ">
+        <span>🔥</span> <strong id="streakVal">0</strong>
+      </div>
+      <div class="stats-pill" title="Լուծված խնդիրներ">
+        <span>✅</span> <strong id="solvedVal">0</strong>/52
+      </div>
+
+      <button id="theoryBtn" class="btn btn-outline">📘 Թեորեմներ</button>
+      <button id="badgesBtn" class="btn btn-outline">🏆 Կրծքանշաններ</button>
+      <button id="soundBtn" class="btn-icon" title="Ձայնային էֆեկտներ">🔊</button>
+      <button id="themeBtn" class="btn-icon" title="Գիշերային / ցերեկային ռեժիմ">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW: 6 WORLDS -->
+    <section id="homeView" class="view">
+      <div class="hero-card">
+        <div class="hero-text">
+          <span class="hero-tag">Երկրաչափություն 8 · § 10 և Լրացուցիչ խնդիրներ</span>
+          <h2>Լուծիր դասագրքի բոլոր խնդիրները՝ քայլ առ քայլ և խաղալով</h2>
+          <p>
+            Յուրաքանչյուր խնդիր ունի ինտերակտիվ գծագիր, <strong>օժանդակ գծեր</strong>,
+            <strong>քայլ առ քայլ օգնական</strong>, ապացույցների կոնստրուկտոր և 3-աստիճան հուշումներ։
+            Կարող ես անցնել աշխարհներով կամ վերևի որոնմամբ անմիջապես բացել տնային խնդրի համարը։
+          </p>
+          <div class="hero-buttons">
+            <button id="continueBtn" class="btn btn-primary btn-lg">▶ Շարունակել ուսուցումը</button>
+            <button id="allProblemsBtn" class="btn btn-secondary btn-lg">📋 Բոլոր 52 խնդիրների ցանկը</button>
+          </div>
+        </div>
+        <div class="hero-progress">
+          <div class="progress-ring-wrap">
+            <svg viewBox="0 0 120 120" class="progress-ring">
+              <circle cx="60" cy="60" r="50" class="ring-bg"/>
+              <circle cx="60" cy="60" r="50" class="ring-fg" id="heroRing"/>
+            </svg>
+            <div class="ring-center">
+              <span id="heroPercent">0%</span>
+              <small>Ավարտված</small>
+            </div>
+          </div>
+          <div class="hero-stars">
+            <span>🌟 Աստղեր՝ <strong id="totalStarsVal">0</strong> / 156</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-heading">Ընտրիր Աշխարհը</h3>
+      <div id="worldsGrid" class="worlds-grid"></div>
+    </section>
+
+    <!-- ALL PROBLEMS LIST / WORLD VIEW -->
+    <section id="worldView" class="view hidden">
+      <div class="view-header">
+        <button id="backToHomeBtn" class="btn btn-outline">← Բոլոր աշխարհները</button>
+        <div id="worldHeaderInfo" class="world-header-info"></div>
+      </div>
+      <div id="problemsGrid" class="problems-grid"></div>
+    </section>
+
+    <!-- PROBLEM SOLVER VIEW -->
+    <section id="problemView" class="view hidden">
+      <div class="solver-nav">
+        <button id="backToWorldBtn" class="btn btn-outline">← Խնդիրների ցանկ</button>
+        <div class="solver-nav-right">
+          <button id="prevProbBtn" class="btn btn-outline">◀ Նախորդը</button>
+          <span id="probPosition" class="prob-pos"></span>
+          <button id="nextProbBtn" class="btn btn-outline">Հաջորդը ▶</button>
+        </div>
+      </div>
+
+      <div class="solver-layout">
+        <!-- LEFT COLUMN: PROBLEM STATEMENT & INTERACTIVE DIAGRAM -->
+        <div class="card diagram-card">
+          <div class="problem-meta">
+            <span id="probNumberBadge" class="num-badge">№ 213</span>
+            <span id="probPageBadge" class="page-badge">Էջ 63</span>
+            <span id="probTypeBadge" class="type-badge">Հաշվարկային</span>
+            <span id="probStarsBadge" class="stars-badge">☆☆☆</span>
+          </div>
+          <h2 id="probTitle" class="prob-title"></h2>
+          <p id="probText" class="prob-text"></p>
+
+          <div class="diagram-box" id="diagramBox"></div>
+
+          <div class="diagram-controls">
+            <button id="toggleAuxBtn" class="btn btn-aux">✨ Ցույց տալ օժանդակ գծերը</button>
+            <button id="hintBtn" class="btn btn-hint">💡 Հուշում (<span id="hintCounter">0/3</span>)</button>
+          </div>
+
+          <div id="hintsBox" class="hints-box hidden"></div>
+        </div>
+
+        <!-- RIGHT COLUMN: INTERACTION WORKSPACE -->
+        <div class="card workspace-card">
+          <div id="modeSwitchBar" class="mode-tabs hidden">
+            <button id="directModeBtn" class="mode-tab active">⚡ Միանգամից լուծել</button>
+            <button id="guidedModeBtn" class="mode-tab">🧭 Քայլ առ քայլ օգնական</button>
+          </div>
+
+          <!-- DIRECT INPUT / CHOICE WORKSPACE -->
+          <div id="directWorkspace"></div>
+
+          <!-- STEP-BY-STEP GUIDED WORKSPACE -->
+          <div id="guidedWorkspace" class="hidden"></div>
+
+          <!-- PROOF BUILDER WORKSPACE -->
+          <div id="proofWorkspace" class="hidden"></div>
+
+          <!-- INTERACTIVE CONSTRUCTION / PUZZLE WORKSPACE -->
+          <div id="interactiveWorkspace" class="hidden"></div>
+
+          <!-- FEEDBACK & EXPLANATION -->
+          <div id="feedbackBox" class="feedback-box hidden"></div>
+          <div id="explanationBox" class="explanation-box hidden"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- THEORY MODAL -->
+  <div id="theoryModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="theoryModal"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📘 Թեորեմների և Բանաձևերի Գրքույկ (էջ 60–62, 68)</h3>
+        <button class="btn-icon" data-close="theoryModal">✕</button>
+      </div>
+      <div id="theoryGrid" class="theory-grid"></div>
+    </div>
+  </div>
+
+  <!-- BADGES MODAL -->
+  <div id="badgesModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="badgesModal"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🏆 Քո Կրծքանշանները և Առաջընթացը</h3>
+        <button class="btn-icon" data-close="badgesModal">✕</button>
+      </div>
+      <div id="badgesGrid" class="badges-grid"></div>
+      <div class="modal-footer">
+        <button id="resetProgressBtn" class="btn btn-danger-outline">🗑️ Զրոյացնել առաջընթացը</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/worlds.js"></script>
+  <script src="data/problems-part1.js"></script>
+  <script src="data/problems-part2.js"></script>
+  <script src="js/diagrams.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
